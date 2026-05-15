@@ -8,3 +8,4 @@ python src/main.py --dataset grid --K 1280
 python src/main.py --dataset ring --K 730
 python src/main.py --dataset line --K 1080
 python src/main.py --dataset wave --K 650
+python src/main.py --dataset adult --K 558
