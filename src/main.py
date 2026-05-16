@@ -226,7 +226,7 @@ def prepare_eball_features(D, n, graph_cfg):
     
     return A_eball, edge_index_eball, density_eball
 
-def run_training(n, x, train_ind, edge_index, density, A, tag, training_cfg, graph_cfg):
+def run_training(n, x, train_ind, edge_index, density, A, tag, training_cfg, graph_cfg, seed):
     """Run GraphSAGE training and return aligned reconstruction and score."""
 
     avg_degree = int(calculate_average_degree(A))
@@ -240,7 +240,7 @@ def run_training(n, x, train_ind, edge_index, density, A, tag, training_cfg, gra
     epochs = int(training_cfg.get("epochs", 100))
     lr = float(training_cfg.get("lr", 0.002))
 
-    seed_everything(0)
+    seed_everything(seed)
     net = GraphSAGE_SimpleScale()
     optimizer = optim.Adam(net.parameters(), lr=lr)
     net.train()
@@ -457,6 +457,7 @@ def main():
                         help="Dataset name: moon, circles, spiral, swissroll2d, scurve2d, clusters, grid, ring, line, wave")
     parser.add_argument("--n", type=int, default=None, help="Number of samples")
     parser.add_argument("--K", type=int, default=None, help="Parameter K for KNN graph")
+    parser.add_argument("--seed", type=int, default=None, help="Random seed")
     args = parser.parse_args()
 
     config = load_config(args.config)
@@ -477,7 +478,7 @@ def main():
     global logger
     logger = setup_logger("semi_moon", dataset_name=dataset_name)
 
-    seed = int(runtime_cfg.get("seed", 0))
+    seed = args.seed if args.seed is not None else int(runtime_cfg.get("seed", 0))
     seed_everything(seed)
 
     logger.info(f"🚀 Running on dataset: {dataset_name}")
@@ -491,7 +492,7 @@ def main():
     viz_results = {}
     
     logger.info("🔥 start eball training...")
-    aligned_eball, score_eball, s1_eball, s2_eball = run_training(n, x, train_ind, edge_index_eball, density_eball, A_eball, "EBALL", training_cfg, graph_cfg)
+    aligned_eball, score_eball, s1_eball, s2_eball = run_training(n, x, train_ind, edge_index_eball, density_eball, A_eball, "EBALL", training_cfg, graph_cfg, seed)
     viz_results["GraphSAGE_SimpleScale_EBALL"] = (aligned_eball, score_eball)
     
     # scale_output_dir = os.path.join("outputs", dataset_name, "scale_analysis")
@@ -500,7 +501,7 @@ def main():
     # logger.info(f"✅ Scale visualizations saved to: {scale_output_dir}")
 
     logger.info("🔥 start knn training...")
-    aligned_knn, score_knn, s1_knn, s2_knn = run_training(n, x, train_ind, edge_index_knn, density_knn, A_knn, "KNN", training_cfg, graph_cfg)
+    aligned_knn, score_knn, s1_knn, s2_knn = run_training(n, x, train_ind, edge_index_knn, density_knn, A_knn, "KNN", training_cfg, graph_cfg, seed)
     viz_results["GraphSAGE_SimpleScale_KNN"] = (aligned_knn, score_knn)
     
     visualize_results(logger, x, A_eball, viz_results, n, dataset_name, viz_cfg)

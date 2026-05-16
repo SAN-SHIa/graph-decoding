@@ -22,14 +22,16 @@ from tqdm import tqdm
 
 from gnn_utils import Net, GIN, GAT, stationary, reconstruct, dG
 
-np.random.seed(0)
-torch.manual_seed(0)
-
 parser = argparse.ArgumentParser(description="Run GNN Recover on different datasets")
 parser.add_argument("--dataset", type=str, default="moon", help="Dataset name to use")
+parser.add_argument("--seed", type=int, default=0, help="Random seed")
 args = parser.parse_args()
 
 dataset_name = args.dataset
+seed = args.seed
+
+np.random.seed(seed)
+torch.manual_seed(seed)
 
 # Setup logging
 log_file = f'logs_{dataset_name}.txt'
@@ -40,7 +42,7 @@ logging.basicConfig(level=logging.INFO,
                         logging.StreamHandler(sys.stdout)
                     ])
 
-logging.info(f"===================================\nRunning dataset: {dataset_name}\n===================================")
+logging.info(f"===================================\nRunning dataset: {dataset_name}\nSeed: {seed}\n===================================")
 
 n = 5000
 m = 500
@@ -151,7 +153,7 @@ if visible is not None:
 G = nx.DiGraph()
 G.add_edges_from([(fr[i], to[i]) for i in range(len(fr))])
 ax = fig.add_subplot(1, 5, 2)
-pos = nx.spring_layout(G, k=0.18, seed=0)
+pos = nx.spring_layout(G, k=0.18, seed=seed)
 nx.draw_networkx(G, ax=ax, pos=pos, node_size=0.5, node_color='#005aff', labels={i: '' for i in range(n)}, edge_color='#84919e', width=0.0005, arrowsize=0.1)
 txt = ax.text(0.05, 0.05, 'Input Graph', color='k', fontsize=14, weight='bold', transform=ax.transAxes)
 txt.set_path_effects([PathEffects.withStroke(linewidth=5, foreground='w')])

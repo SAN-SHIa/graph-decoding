@@ -6,6 +6,25 @@ set -e
 # Change to the script's directory
 cd "$(dirname "$0")"
 
+SEED=0
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --seed)
+            if [[ $# -lt 2 ]]; then
+                echo "--seed requires a value"
+                exit 1
+            fi
+            SEED="$2"
+            shift 2
+            ;;
+        *)
+            echo "Unknown argument: $1"
+            exit 1
+            ;;
+    esac
+done
+
 # Array of all dataset names supported by GraphDecoding/src/utils/datasets.py
 DATASETS=(
     "moon"
@@ -21,13 +40,13 @@ DATASETS=(
     "adult"
 )
 
-echo "Starting evaluation on all datasets..."
+echo "Starting evaluation on all datasets with seed=$SEED..."
 
 for dataset in "${DATASETS[@]}"
 do
     echo ""
     echo ">>> Running dataset: $dataset <<<"
-    python main_all_dataset_gnn.py --dataset "$dataset"
+    python main_all_dataset_gnn.py --dataset "$dataset" --seed "$SEED"
 done
 
 echo ""
