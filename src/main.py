@@ -39,7 +39,8 @@ DEFAULT_CONFIG = {
         "lr": 0.002
     },
     "runtime": {
-        "seed": 0
+        "seed": 0,
+        "device": "auto"
     },
     "visualization": {
         "keep_percentile": 97.0,
@@ -47,6 +48,17 @@ DEFAULT_CONFIG = {
         "min_keep_ratio": 0.5
     }
 }
+
+def resolve_device(device_str):
+    """Resolve torch device.
+    'auto' picks CUDA if available, otherwise CPU.
+    (MPS is opt-in only: benchmarked slower than CPU for this small model.)
+    """
+    if device_str is None or device_str == "auto":
+        if torch.cuda.is_available():
+            return torch.device("cuda")
+        return torch.device("cpu")
+    return torch.device(device_str)
 
 def deep_update(base, override):
     for k, v in override.items():
@@ -226,31 +238,39 @@ def prepare_eball_features(D, n, graph_cfg):
     
     return A_eball, edge_index_eball, density_eball
 
-def run_training(n, x, train_ind, edge_index, density, A, tag, training_cfg, graph_cfg, seed):
+def run_training(n, x, train_ind, edge_index, density, A, tag, training_cfg, graph_cfg, seed, device="auto"):
     """Run GraphSAGE training and return aligned reconstruction and score."""
+
+    device = resolve_device(device)
+    logger.info(f"🖥️ Training device: {device}")
 
     avg_degree = int(calculate_average_degree(A))
 
     logger.info(f"🌟 Avg Degree={avg_degree}")
 
-    X = torch.tensor([[avg_degree, n] for i in range(n)], dtype=torch.float)
-    x_tensor = torch.FloatTensor(x)
+    X = torch.tensor([[avg_degree, n] for i in range(n)], dtype=torch.float, device=device)
+    x_tensor = torch.FloatTensor(x).to(device)
+    train_ind = train_ind.to(device)
+    density = density.to(device)
+    edge_index = edge_index.to(device)
 
     name = "GraphSAGE_SimpleScale"
     epochs = int(training_cfg.get("epochs", 100))
     lr = float(training_cfg.get("lr", 0.002))
 
     seed_everything(seed)
-    net = GraphSAGE_SimpleScale()
+    net = GraphSAGE_SimpleScale().to(device)
     optimizer = optim.Adam(net.parameters(), lr=lr)
     net.train()
     final_rec = None
     final_s1 = None
     final_s2 = None
 
+    # Features and graph topology are fixed across epochs: build once outside the loop
+    X_with_density = torch.cat([X, density], dim=1)
+    data = Data(x=X_with_density, edge_index=edge_index)
+
     for _ in tqdm.trange(epochs, desc=f"{name}_{tag}"):
-        X_with_density = torch.cat([X, density], dim=1)
-        data = Data(x=X_with_density, edge_index=edge_index)
         rec, s1, s2 = net(data, return_scales=True)
         loss = dG(x_tensor[train_ind], rec[train_ind])
         optimizer.zero_grad()
@@ -259,15 +279,15 @@ def run_training(n, x, train_ind, edge_index, density, A, tag, training_cfg, gra
         final_rec = rec
         final_s1 = s1.detach()
         final_s2 = s2.detach()
-    
+
     rec_np = final_rec.detach().cpu().numpy()
     R, _ = orthogonal_procrustes(x, rec_np)
     aligned = rec_np @ R.T
-    
-    score = float(dG(x_tensor, torch.FloatTensor(aligned)))
-    
+
+    score = float(dG(torch.FloatTensor(x), torch.FloatTensor(aligned)))
+
     logger.info(f"✅ {name}_{tag} training completed: dG={score:.4f}")
-    return aligned, score, final_s1.numpy(), final_s2.numpy()
+    return aligned, score, final_s1.cpu().numpy(), final_s2.cpu().numpy()
 
 def visualize_scale_distribution(s1, s2, output_dir, logger):
     """Visualize scale factor distribution"""
@@ -458,47 +478,47 @@ def main():
     parser.add_argument("--n", type=int, default=None, help="Number of samples")
     parser.add_argument("--K", type=int, default=None, help="Parameter K for KNN graph")
     parser.add_argument("--seed", type=int, default=None, help="Random seed")
+    parser.add_argument("--device", type=str, default=None,
+                        choices=["auto", "cpu", "cuda", "mps"],
+                        help="Device to run training on (default: auto = CUDA > MPS > CPU)")
+    # get config
     args = parser.parse_args()
-
     config = load_config(args.config)
-
     task_cfg = config.get("task", {})
     graph_cfg = config.get("graph", {})
-    
     if args.K is not None:
         graph_cfg["K"] = args.K
     training_cfg = config.get("training", {})
     runtime_cfg = config.get("runtime", {})
     viz_cfg = config.get("visualization", {})
-    
     n = args.n if args.n is not None else int(task_cfg.get("n", 5000))
     dataset_name = args.dataset if args.dataset is not None else task_cfg.get("dataset", "moon")
     train_ratio = float(task_cfg.get("train_ratio", 0.7))
-
+    # log & seed & device
     global logger
     logger = setup_logger("semi_moon", dataset_name=dataset_name)
 
     seed = args.seed if args.seed is not None else int(runtime_cfg.get("seed", 0))
     seed_everything(seed)
 
+    device_str = args.device if args.device is not None else runtime_cfg.get("device", "auto")
+    device = resolve_device(device_str)
+
     logger.info(f"🚀 Running on dataset: {dataset_name}")
     logger.info(f"📌 Config: n={n}, train_ratio={train_ratio}, seed={seed}")
+    logger.info(f"🖥️ Device: {device}")
     
+    # prepare data & construct network
     x, train_ind, D, n = prepare_data(n, dataset_name, train_ratio)
-    
     A_eball, edge_index_eball, density_eball = prepare_eball_features(D, n, graph_cfg)
     A_knn, edge_index_knn, density_knn = prepare_knn_features(D, n, graph_cfg)
     
     viz_results = {}
     
+    # run training
     logger.info("🔥 start eball training...")
-    aligned_eball, score_eball, s1_eball, s2_eball = run_training(n, x, train_ind, edge_index_eball, density_eball, A_eball, "EBALL", training_cfg, graph_cfg, seed)
+    aligned_eball, score_eball, s1_eball, s2_eball = run_training(n, x, train_ind, edge_index_eball, density_eball, A_eball, "EBALL", training_cfg, graph_cfg, seed, device)
     viz_results["GraphSAGE_SimpleScale_EBALL"] = (aligned_eball, score_eball)
-    
-    # scale_output_dir = os.path.join("outputs", dataset_name, "scale_analysis")
-    # logger.info(f"📊 Generating scale visualizations...")
-    # visualize_scale_distribution(s1_eball, s2_eball, scale_output_dir, logger)
-    # logger.info(f"✅ Scale visualizations saved to: {scale_output_dir}")
 
     logger.info("🔥 start knn training...")
     aligned_knn, score_knn, s1_knn, s2_knn = run_training(n, x, train_ind, edge_index_knn, density_knn, A_knn, "KNN", training_cfg, graph_cfg, seed)

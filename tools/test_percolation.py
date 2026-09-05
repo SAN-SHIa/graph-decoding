@@ -15,6 +15,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 's
 import main as main_module
 from main import load_config, prepare_data, prepare_eball_features, run_training, calculate_average_degree
 from utils.logging import setup_logger
+from utils.model import seed_everything
 
 def main():
     parser = argparse.ArgumentParser()
@@ -24,21 +25,42 @@ def main():
     parser.add_argument("--min_p", type=float, default=0.1)
     parser.add_argument("--max_p", type=float, default=30.0)
     parser.add_argument("--step_p", type=float, default=0.1)
+    parser.add_argument("--seed", type=int, default=0,
+                        help="single seed for dataset sampling, train split and training (main.py semantics)")
+    parser.add_argument("--scaling_factor", type=float, default=1.0,
+                        help="epsilon = q_p * scaling_factor; main.py default is 2.7, "
+                             "this sweep keeps 1.0 for pure percentile parameterization")
+    parser.add_argument("--device", type=str, default="auto",
+                        choices=["auto", "cpu", "cuda", "mps"],
+                        help="Device to run training on (default: auto = CUDA > MPS > CPU)")
+    parser.add_argument("--output_dir", type=str, default=None,
+                        help="run folder for all artifacts; default: outputs/test_percolation_<timestamp>")
     args = parser.parse_args()
 
     # Load config
     config = load_config(args.config)
+    task_cfg = config.get("task", {})
     graph_cfg = config.get("graph", {})
     training_cfg = config.get("training", {})
-    
-    # Force scaling factor to 1.0 as requested
-    graph_cfg["eball_scaling_factor"] = 1.0
-    
-    logger = setup_logger("percolation_test", dataset_name=args.dataset)
+
+    # Epsilon = q_p * scaling_factor (main.py reads this from config; keep it
+    # CLI-overridable here, defaulting to 1.0 for pure percentile parameterization)
+    graph_cfg["eball_scaling_factor"] = args.scaling_factor
+
+    # Run folder: every artifact of this run (logger file, JSON log, plots) lives here
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    output_dir = args.output_dir or os.path.join("outputs", f"test_percolation_{timestamp}")
+    os.makedirs(output_dir, exist_ok=True)
+
+    logger = setup_logger("percolation_test", dataset_name=args.dataset, log_dir=output_dir)
     main_module.logger = logger  # Inject logger into main module
-    
-    # Prepare data once
-    x, train_ind, D, n = prepare_data(args.n, args.dataset, 0.7)
+
+    # Prepare data once (seeded like main.py: one seed controls data, split and training)
+    seed_everything(args.seed)
+    train_ratio = float(task_cfg.get("train_ratio", 0.7))
+    logger.info(f"📌 Config: n={args.n}, dataset={args.dataset}, seed={args.seed}, "
+                f"scaling_factor={args.scaling_factor}, train_ratio={train_ratio}")
+    x, train_ind, D, n = prepare_data(args.n, args.dataset, train_ratio)
     
     percentiles = np.arange(args.min_p, args.max_p + 1e-5, args.step_p)
     
@@ -46,11 +68,8 @@ def main():
     results_dg = []
     results_deg = []
     
-    # Setup JSON log file
-    output_dir = os.path.join("outputs", args.dataset)
-    os.makedirs(output_dir, exist_ok=True)
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    json_log_path = os.path.join(output_dir, f"percolation_log_{timestamp}.json")
+    # Setup JSON log file (inside the run folder)
+    json_log_path = os.path.join(output_dir, "percolation_log.json")
     
     logger.info(f"Starting percolation test: {len(percentiles)} points from {args.min_p} to {args.max_p}")
     logger.info(f"Logging results in real-time to: {json_log_path}")
@@ -82,7 +101,7 @@ def main():
         avg_degree = calculate_average_degree(A_eball)
         
         # 4. Train model and get dG score
-        _, dG_score, _, _ = run_training(n, x, train_ind, edge_index_eball, density_eball, A_eball, f"P_{p:.1f}", training_cfg, graph_cfg)
+        _, dG_score, _, _ = run_training(n, x, train_ind, edge_index_eball, density_eball, A_eball, f"P_{p:.1f}", training_cfg, graph_cfg, args.seed, device=args.device)
         
         results_lcc.append(lcc_ratio)
         results_dg.append(dG_score)
@@ -92,6 +111,10 @@ def main():
         
         # Real-time JSON logging
         record = {
+            "dataset": args.dataset,
+            "n": int(n),
+            "seed": int(args.seed),
+            "scaling_factor": float(args.scaling_factor),
             "percentile_p": float(p),
             "epsilon": round(float(epsilon), 6),
             "E_ball_Graph": {
@@ -136,7 +159,7 @@ def main():
     fig.tight_layout()  
     
     out_path = os.path.join(output_dir, 'percolation_analysis.png')
-    plt.title(f'Percolation Phase Transition (scaling_factor=1.0)', fontsize=16)
+    plt.title(f'Percolation Phase Transition (scaling_factor={args.scaling_factor}, seed={args.seed})', fontsize=16)
     plt.savefig(out_path, dpi=300)
     plt.close()
     
