@@ -7,14 +7,13 @@ from scipy.sparse.csgraph import connected_components
 import argparse
 import tqdm
 import json
-from datetime import datetime
 
 # Add src to path to import modules
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'src')))
 
 import main as main_module
 from main import load_config, prepare_data, prepare_eball_features, run_training, calculate_average_degree
-from utils.logging import setup_logger
+from utils.logging import setup_logger, make_run_dir
 from utils.model import seed_everything
 
 def main():
@@ -34,7 +33,7 @@ def main():
                         choices=["auto", "cpu", "cuda", "mps"],
                         help="Device to run training on (default: auto = CUDA > MPS > CPU)")
     parser.add_argument("--output_dir", type=str, default=None,
-                        help="run folder for all artifacts; default: outputs/test_percolation_<timestamp>")
+                        help="run folder for all artifacts; default: a dataset folder inside the tmux-session/time experiment directory")
     args = parser.parse_args()
 
     # Load config
@@ -48,8 +47,7 @@ def main():
     graph_cfg["eball_scaling_factor"] = args.scaling_factor
 
     # Run folder: every artifact of this run (logger file, JSON log, plots) lives here
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    output_dir = args.output_dir or os.path.join("outputs", f"test_percolation_{timestamp}")
+    output_dir = args.output_dir or make_run_dir(dataset_name=args.dataset, seed=args.seed)
     os.makedirs(output_dir, exist_ok=True)
 
     logger = setup_logger("percolation_test", dataset_name=args.dataset, log_dir=output_dir)

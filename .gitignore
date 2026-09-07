@@ -12,3 +12,9 @@ logs/
 visualize/
 
 outputs/
+
+figures/
+
+*.log
+
+**/*outputs*/

@@ -33,6 +33,36 @@ python src/main.py --dataset moon --K 900
 bash run_knn_eball.sh
 ```
 
+Each batch creates `outputs/<tmux-session>_<YYYYMMDD_HHMM>/` once and saves
+all datasets and seeds underneath it. Outside tmux, the batch name is
+`knn_eball`. For example, running the script in a session named `knn_eball`
+produces:
+
+```text
+outputs/knn_eball_20260907_0944/
+├── main-moon-seed0-20260907_0944/
+│   ├── moon.log
+│   ├── moon.png
+│   └── scale_analysis/
+├── main-circles-seed0-20260907_0945/
+└── main-spiral-seed0-20260907_0946/
+```
+
+Dataset directory names include the effective seed (`--seed`, or `runtime.seed`
+from the configuration when running `src/main.py` without `--seed`).
+
+Starting the batch again creates a new experiment directory. Name collisions
+within the same minute receive `_2`, `_3`, etc., for both experiment and dataset
+directories, so previous results are preserved. Background plots stay in their
+dataset directory.
+
+A standalone `python src/main.py ...` run creates its own experiment directory
+(using `main` outside tmux). To group separate manual commands, pass the same
+`--experiment-dir outputs/my_experiment` to each command. Batch scripts pass their
+parent directory through `GRAPH_DECODING_EXPERIMENT_DIR`. Percolation runs follow
+the same directory layout; an explicit `--output_dir` still selects the exact
+percolation output directory.
+
 **Results** (lower dG is better):
 
 | Dataset | KNN Avg degree | e-ball Avg degree | KNN (dG) | e-ball (dG) | Best |

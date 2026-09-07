@@ -31,6 +31,12 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
+# Reserve one parent directory for every dataset and seed in this invocation.
+GRAPH_DECODING_EXPERIMENT_DIR="$(PYTHONPATH="src${PYTHONPATH:+:$PYTHONPATH}" "$PY" -c \
+    'from utils.logging import create_experiment_dir; print(create_experiment_dir(fallback_name="knn_eball"))')"
+export GRAPH_DECODING_EXPERIMENT_DIR
+echo ">>> Experiment output: $GRAPH_DECODING_EXPERIMENT_DIR"
+
 # dataset:K pairs
 DATASETS=(
     "moon:900"

@@ -2,7 +2,7 @@
 
 # Percolation experiment: sweep e-ball percentile p and observe its effect on dG
 # Runs on the moon dataset inside a tmux session named with a timestamp.
-# All artifacts go to outputs/test_percolation_<timestamp>/ (script-time convention).
+# All artifacts go to outputs/<tmux-session>_<time>/test_percolation-<dataset>-seed<N>-<time>/.
 
 set -e
 
@@ -39,14 +39,12 @@ if [[ ! -f ".venv/bin/python" ]]; then
 fi
 PY=".venv/bin/python"
 
-# ------------------------- Run folder (script-time convention) -------------------------
+# ------------------------- tmux session and run folder -------------------------
 TS="$(date +%Y%m%d_%H%M%S)"
-SCRIPT_NAME="test_percolation"
-OUT_DIR="outputs/${SCRIPT_NAME}_${TS}"
-mkdir -p "$OUT_DIR"
-
-# ------------------------- tmux session -------------------------
 SESSION="percolation_${DATASET}_${TS}"
+OUT_DIR="$(PYTHONPATH="src${PYTHONPATH:+:$PYTHONPATH}" "$PY" -c \
+    'import sys; from utils.logging import create_experiment_dir, make_run_dir; print(make_run_dir(dataset_name=sys.argv[2], script_name="test_percolation", seed=int(sys.argv[3]), experiment_dir=create_experiment_dir(session_name=sys.argv[1])))' \
+    "$SESSION" "$DATASET" "$SEED")"
 
 # caffeinate keeps the machine awake while training inside tmux
 CMD="caffeinate -dims $PY tools/test_percolation.py --dataset $DATASET --n $N --min_p $MIN_P --max_p $MAX_P --step_p $STEP_P --seed $SEED --output_dir $OUT_DIR 2>&1 | tee -a $OUT_DIR/console.log"
