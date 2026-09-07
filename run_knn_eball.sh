@@ -5,7 +5,14 @@ set -e
 # Change to the script's directory
 cd "$(dirname "$0")"
 
-SEED=1
+# Use the project venv (torch + PyG installed there)
+PY="${PYTHON:-.venv/bin/python}"
+
+# GPU to use (override: GPU=1 bash run_knn_eball.sh)
+export CUDA_VISIBLE_DEVICES="${GPU:-0}"
+
+# Seeds to run (override: SEEDS="0 1" bash run_knn_eball.sh)
+SEEDS="0 1 2 3 4"
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -14,7 +21,7 @@ while [[ $# -gt 0 ]]; do
                 echo "--seed requires a value"
                 exit 1
             fi
-            SEED="$2"
+            SEEDS="$2"
             shift 2
             ;;
         *)
@@ -24,14 +31,33 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-python src/main.py --dataset moon --K 900 --seed "$SEED"
-python src/main.py --dataset circles --K 900 --seed "$SEED"
-python src/main.py --dataset spiral --K 950 --seed "$SEED"
-python src/main.py --dataset swissroll2d --K 670 --seed "$SEED"
-python src/main.py --dataset scurve2d --K 730 --seed "$SEED"
-python src/main.py --dataset clusters --K 770 --seed "$SEED"
-python src/main.py --dataset grid --K 1280 --seed "$SEED"
-python src/main.py --dataset ring --K 730 --seed "$SEED"
-python src/main.py --dataset line --K 1080 --seed "$SEED"
-python src/main.py --dataset wave --K 650 --seed "$SEED"
-python src/main.py --dataset adult --K 558 --seed "$SEED"
+# dataset:K pairs
+DATASETS=(
+    "moon:900"
+    "circles:900"
+    "spiral:950"
+    "swissroll2d:670"
+    "scurve2d:730"
+    "clusters:770"
+    "grid:1280"
+    "ring:730"
+    "line:1080"
+    "wave:650"
+    "adult:558"
+)
+
+for SEED in $SEEDS; do
+    echo "=================================================================="
+    echo ">>> SEED=$SEED  start: $(date '+%F %T')"
+    echo "=================================================================="
+    for pair in "${DATASETS[@]}"; do
+        ds="${pair%%:*}"
+        K="${pair##*:}"
+        echo "--- [seed=$SEED] $ds (K=$K): $(date '+%F %T') ---"
+        "$PY" src/main.py --dataset "$ds" --K "$K" --seed "$SEED" --device cuda
+    done
+done
+
+echo "=================================================================="
+echo ">>> ALL DONE: $(date '+%F %T')"
+echo "=================================================================="

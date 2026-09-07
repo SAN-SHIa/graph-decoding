@@ -1,4 +1,5 @@
 import os
+import sys
 import numpy as np
 from sklearn.metrics import pairwise_distances
 from scipy.sparse import csr_matrix
@@ -8,6 +9,8 @@ import argparse
 import copy
 import yaml
 import csv
+import logging
+import multiprocessing
 import matplotlib.pyplot as plt
 
 import torch
@@ -15,9 +18,9 @@ import torch.optim as optim
 from torch_geometric.data import Data
 
 from utils.model import GraphSAGE_SimpleScale, moon, stationary, dG, seed_everything
-from utils.logging import setup_logger
+from utils.logging import setup_logger, make_run_dir
 from utils.datasets import get_dataset_by_name
-from utils.visualization import visualize_results
+from utils.visualization import configure_plot_fonts, visualize_results
 import tqdm
 
 logger = None
@@ -79,24 +82,23 @@ def load_config(config_path):
     return deep_update(config, loaded)
 
 def build_knn_graph(D, K):
-    """Construct KNN graph"""
+    """Construct KNN graph with uniform edge weights of 1/n."""
     n = D.shape[0]
     fr = np.arange(n).repeat(K).reshape(-1)
     to = np.argsort(D, axis=1)[:, 1:K + 1].reshape(-1)
-    A = csr_matrix((np.ones(n * K) / K, (fr, to)))
+    A = csr_matrix((np.full(n * K, 1.0 / n), (fr, to)), shape=(n, n))
     edge_index = np.vstack([fr, to])
     return A, edge_index
 
 def build_eball_graph(D, epsilon):
-    """Construct ε-ball graph"""
+    """Construct ε-ball graph with uniform edge weights of 1/n."""
     n = D.shape[0]
     # Create adjacency matrix
     adj = (D < epsilon) & (D > 0)  # Exclude self-connections
     fr, to = np.where(adj)
     
-    # Compute edge weights (using inverse distance)
-    distances = D[fr, to]
-    weights = 1.0 / (distances + 1e-9)  # Avoid division by zero
+    # Assign the same weight to every existing edge.
+    weights = np.full(len(fr), 1.0 / n)
     
     if len(fr) > 0:
         A = csr_matrix((weights, (fr, to)), shape=(n, n))
@@ -293,9 +295,7 @@ def visualize_scale_distribution(s1, s2, output_dir, logger):
     """Visualize scale factor distribution"""
     os.makedirs(output_dir, exist_ok=True)
     
-    # Set global font to Times New Roman
-    plt.rcParams['font.family'] = 'serif'
-    plt.rcParams['font.serif'] = ['Times New Roman']
+    configure_plot_fonts()
     
     n_nodes, n_dims = s1.shape
     logger.info(f"📊 Scale data dimensions: {n_nodes} nodes × {n_dims} dimensions")
@@ -469,6 +469,76 @@ def visualize_scale_distribution(s1, s2, output_dir, logger):
     logger.info(f"  - S1: {s1_positive_ratio:.2f}%")
     logger.info(f"  - S2: {s2_positive_ratio:.2f}%")
 
+def _visualization_worker(log_file, x, A_graph, viz_results, n, dataset_name, viz_cfg, run_dir):
+    """Background visualization process.
+
+    Detached from the main process so that slow plotting (e.g. spring_layout on
+    millions of edges) does not block the next training run.
+    """
+    import signal
+    # Keep running even if the launching terminal closes
+    signal.signal(signal.SIGHUP, signal.SIG_IGN)
+
+    # Replace inherited root handlers too: Matplotlib logs through the root
+    # logger, not through Python's warnings module or just viz_worker.
+    logging.basicConfig(
+        level=logging.INFO,
+        filename=log_file,
+        filemode="a",
+        format='[%(asctime)s][%(levelname)s][%(filename)s:%(lineno)d] %(message)s',
+        datefmt='%Y-%m-%d %H:%M:%S',
+        force=True,
+    )
+    logger = logging.getLogger("viz_worker")
+    logger.info("🎨 Background visualization worker PID=%s", os.getpid())
+
+    try:
+        visualize_results(logger, x, A_graph, viz_results, n, dataset_name, viz_cfg, output_dir=run_dir)
+    except Exception:
+        logger.exception("❌ visualization failed")
+
+
+def _spawn_detached_viz(log_file, x, A_graph, viz_results, n, dataset_name, viz_cfg, run_dir):
+    """Start visualization in a detached background process (double fork).
+
+    The grandchild is reparented to init, so nothing waits for it: the main
+    process (and the shell script driving it, e.g. run_knn_eball.sh) proceeds
+    with the next training run while plotting is still in progress.
+    """
+    # Avoid flushing copies of the parent's buffered output in the child.
+    sys.stdout.flush()
+    sys.stderr.flush()
+    pid = os.fork()
+    if pid > 0:
+        return  # parent: continue immediately
+
+    # First child: fork again, then exit so the grandchild is reparented to
+    # init and fully detached from the main process.
+    try:
+        if os.fork() > 0:
+            os._exit(0)
+        os.setsid()
+    except BaseException:
+        os._exit(1)
+
+    # Grandchild: run the visualization; never return to main's code path.
+    try:
+        # setsid() detaches the session but leaves terminal descriptors open.
+        # Redirect even direct/native writes, not just logging messages.
+        with open(os.devnull, "rb") as stdin, open(log_file, "ab", buffering=0) as output:
+            os.dup2(stdin.fileno(), 0)
+            os.dup2(output.fileno(), 1)
+            os.dup2(output.fileno(), 2)
+        _visualization_worker(log_file, x, A_graph, viz_results, n, dataset_name, viz_cfg, run_dir)
+    except BaseException:
+        pass
+    finally:
+        logging.shutdown()
+        sys.stdout.flush()
+        sys.stderr.flush()
+        os._exit(0)
+
+
 def main():
     """Main execution flow."""
     parser = argparse.ArgumentParser(description="Graph Decoding on 2D datasets")
@@ -496,7 +566,9 @@ def main():
     train_ratio = float(task_cfg.get("train_ratio", 0.7))
     # log & seed & device
     global logger
-    logger = setup_logger("semi_moon", dataset_name=dataset_name)
+    run_dir = make_run_dir(dataset_name=dataset_name)
+    logger = setup_logger("semi_moon", dataset_name=dataset_name, log_dir=run_dir)
+    logger.info(f"📂 Output directory: {run_dir}")
 
     seed = args.seed if args.seed is not None else int(runtime_cfg.get("seed", 0))
     seed_everything(seed)
@@ -520,11 +592,21 @@ def main():
     aligned_eball, score_eball, s1_eball, s2_eball = run_training(n, x, train_ind, edge_index_eball, density_eball, A_eball, "EBALL", training_cfg, graph_cfg, seed, device)
     viz_results["GraphSAGE_SimpleScale_EBALL"] = (aligned_eball, score_eball)
 
+    scale_output_dir = os.path.join(run_dir, "scale_analysis")
+    logger.info(f"📊 Generating scale visualizations...")
+    visualize_scale_distribution(s1_eball, s2_eball, scale_output_dir, logger)
+    logger.info(f"✅ Scale visualizations saved to: {scale_output_dir}")
+
     logger.info("🔥 start knn training...")
-    aligned_knn, score_knn, s1_knn, s2_knn = run_training(n, x, train_ind, edge_index_knn, density_knn, A_knn, "KNN", training_cfg, graph_cfg, seed)
+    aligned_knn, score_knn, s1_knn, s2_knn = run_training(n, x, train_ind, edge_index_knn, density_knn, A_knn, "KNN", training_cfg, graph_cfg, seed, device)
     viz_results["GraphSAGE_SimpleScale_KNN"] = (aligned_knn, score_knn)
     
-    visualize_results(logger, x, A_eball, viz_results, n, dataset_name, viz_cfg)
+    # Visualization runs in a detached background process: the main process
+    # exits right after training, so the next dataset's training (e.g. the next
+    # line of run_knn_eball.sh) starts immediately.
+    log_file = os.path.join(run_dir, f"{dataset_name}.log")
+    _spawn_detached_viz(log_file, x, A_eball, viz_results, n, dataset_name, viz_cfg, run_dir)
+    logger.info(f"🎨 visualization started in background, output: {run_dir} (progress: tail -f {log_file})")
 
 if __name__ == "__main__":
     main()

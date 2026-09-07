@@ -6,7 +6,12 @@ import matplotlib.patheffects as PathEffects
 import networkx as nx
 from sklearn.metrics import pairwise_distances
 
-def visualize_results(logger, x, A_graph, viz_results, n, dataset_name="moon", viz_cfg=None):
+def configure_plot_fonts():
+    """Prefer Times New Roman, with available serif fonts as fallbacks."""
+    plt.rcParams['font.family'] = 'serif'
+    plt.rcParams['font.serif'] = ['Times New Roman', 'Liberation Serif', 'DejaVu Serif']
+
+def visualize_results(logger, x, A_graph, viz_results, n, dataset_name="moon", viz_cfg=None, output_dir=None):
     logger.info("🎨 visualization...")
 
     if viz_cfg is None:
@@ -44,9 +49,7 @@ def visualize_results(logger, x, A_graph, viz_results, n, dataset_name="moon", v
         xlim = None
         ylim = None
 
-    # Set global font to Times New Roman
-    plt.rcParams['font.family'] = 'serif'
-    plt.rcParams['font.serif'] = ['Times New Roman']
+    configure_plot_fonts()
 
     fig = plt.figure(figsize=(20, 4))
 
@@ -109,9 +112,11 @@ def visualize_results(logger, x, A_graph, viz_results, n, dataset_name="moon", v
 
     fig.subplots_adjust()
 
-    if not os.path.exists('visualize'):
-        os.mkdir('visualize')
+    if output_dir is None:
+        output_dir = 'visualize'
+    os.makedirs(output_dir, exist_ok=True)
 
-    save_path = 'visualize/{}_{}.png'.format(datetime.datetime.now().strftime('%m%d%H%M'), dataset_name)
+    save_path = os.path.join(output_dir, '{}.png'.format(dataset_name))
     fig.savefig(save_path, bbox_inches='tight', dpi=300)
+    plt.close(fig)
     logger.info(f"📂 Figure saved: {save_path}")
