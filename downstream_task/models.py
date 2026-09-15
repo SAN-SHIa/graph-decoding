@@ -4,7 +4,8 @@ from torch import nn
 import torch.nn.functional as F
 from torch_geometric.nn import GATConv, GCNConv, GINConv, PNAConv, SAGEConv
 
-METHODS = ("icml2023", "paper_input_lr", "structural_lr", "gcn", "gat", "gin", "sage", "pna", "ours")
+METHODS = ("icml2023", "paper_input_lr", "structural_lr", "gcn", "gat", "gin", "sage", "pna",
+           "ours", "ours_uniform3")
 
 
 def tiny_sage_weights(conv):
@@ -38,6 +39,49 @@ class Ours(nn.Module):
         x = F.leaky_relu(x * (1 + self.scale2(graph.structural)))
         x = F.dropout(x, p=0.3, training=self.training)
         x = F.leaky_relu(self.conv3(x, graph.edge_index))
+        return self.output_mlp(x)
+
+
+class UniformScaledSAGEBlock(nn.Module):
+    """One complete block from the selected uniform-depth architecture."""
+    def __init__(self, in_channels, dropout_p=0.3):
+        super().__init__()
+        self.conv = SAGEConv(in_channels, 128)
+        tiny_sage_weights(self.conv)
+        self.scale = nn.Linear(3, 128)
+        self.activation = nn.LeakyReLU()
+        self.dropout = nn.Dropout(dropout_p)
+
+    def forward(self, x, edge_index, structural):
+        scale = self.scale(structural)
+        x = self.conv(x, edge_index) * (1 + scale)
+        return self.dropout(self.activation(x))
+
+
+class OursUniform3(nn.Module):
+    """Port of configs/depth_dropout.yaml with an 8-D downstream head.
+
+    This is the selected three-layer GraphSAGE_UniformScale architecture:
+    full five-field input, three complete 128-D graph/scale/dropout blocks,
+    followed by the pointwise 128->64->32->dim output head.
+    """
+    def __init__(self, dim=8, dropout_p=0.3):
+        super().__init__()
+        # Match GraphSAGE_UniformScale's construction order exactly. In
+        # particular, the common output head is initialized before the blocks.
+        self.output_mlp = nn.Sequential(
+            nn.Linear(128, 64), nn.LeakyReLU(),
+            nn.Linear(64, 32), nn.LeakyReLU(), nn.Linear(32, dim))
+        self.blocks = nn.ModuleList()
+        with torch.random.fork_rng(devices=[]):
+            for index in range(3):
+                self.blocks.append(UniformScaledSAGEBlock(5 if index == 0 else 128, dropout_p))
+
+    def forward(self, graph):
+        structural = graph.structural
+        x = torch.cat((graph.base, structural), dim=1)
+        for block in self.blocks:
+            x = block(x, graph.edge_index, structural)
         return self.output_mlp(x)
 
 
@@ -80,5 +124,8 @@ class Baseline(nn.Module):
 
 
 def make_model(method, graph, dim=8):
-    return Ours(dim) if method == "ours" else Baseline(method, graph.degree, dim)
-
+    if method == "ours":
+        return Ours(dim)
+    if method == "ours_uniform3":
+        return OursUniform3(dim)
+    return Baseline(method, graph.degree, dim)

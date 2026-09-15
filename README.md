@@ -135,3 +135,281 @@ GraphDecoding/
   year      = {2023},
 }
 ```
+
+## First-layer input ablation (legacy architecture)
+
+`GraphSAGE_SimpleScale` accepts three first-layer input modes. Both density scale
+branches continue to receive the same three standardized structural features.
+
+| Mode | First SAGEConv | Input per node |
+|------|----------------|----------------|
+| `global` (legacy input) | 2 → 128 | Integer-truncated undirected average degree, node count |
+| `local` | 3 → 128 | Spectral score, undirected degree, clustering coefficient |
+| `global_local` (default) | 5 → 128 | Global and structural features concatenated |
+
+Here `local` names the existing per-node structural descriptors. The spectral
+score (`pr` in the source) is a normalized dominant eigenvector of the weighted
+adjacency transpose, clipped and standardized; it is not standard PageRank and
+is not strictly local. The KNN degree and clustering descriptors use the
+symmetrized graph, while message passing retains the original directed KNN edges.
+
+For constant global inputs, mean aggregation produces the same first-layer
+embedding for all nodes with incoming neighbors. The first density scale branch
+then introduces node differences; layers 2 and 3 can aggregate those differences.
+Zero-in-degree nodes are an exception to the first-layer equality. Local inputs
+allow layer 1 to aggregate varying structural descriptors immediately.
+
+```bash
+# Replace the two global inputs with the existing three structural features.
+.venv/bin/python src/main.py --architecture legacy --dataset moon --K 900 --input-features local
+
+# Compare all three modes on exactly the same graphs and train/test split.
+.venv/bin/python src/main.py --architecture legacy --dataset moon --K 900 --seed 0 --compare-input-features
+
+# Small CPU comparison; --no-viz skips all plotting and background workers.
+OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2 \
+  .venv/bin/python src/main.py --architecture legacy --dataset moon --n 300 --K 30 \
+  --epochs 100 --seed 0 --device cpu --compare-input-features --no-viz
+```
+
+The YAML equivalent for a single mode is `model.input_features: local`.
+`--compare-input-features` overrides the single-mode selection. Each run saves
+`run_config.yaml` and `metrics.csv`, with separate rows for each input mode and
+graph type. In comparison mode, plots are placed under `global/`, `local/`, and
+`global_local/`; scale plots are separated by graph type.
+
+`dG_all`, `dG_train`, and `dG_test` report rotation/reflection-invariant mean
+squared reconstruction error on their respective node sets (lower is better).
+Each metric independently optimizes its orthogonal alignment. Test nodes remain
+in the graph, but their coordinates are excluded from the training loss: this
+is a transductive reconstruction experiment, not generalization to unseen graphs.
+All variants now evaluate the final updated model with dropout disabled. Older
+scores used the last training forward pass with dropout active, so rerun the
+`global` baseline when comparing with the new modes.
+
+Graph construction, structural feature preprocessing, scale branches, optimizer,
+and train indices are shared across modes. The random seed is reset before each
+model, but different input dimensions change parameter counts and the sequence
+of sampled initial weights. Repeat across seeds (e.g. 0–4) and datasets; a single
+small run is not evidence that one mode is generally better. Raw global feature
+scales are retained for baseline compatibility, so this comparison changes both
+available information and input magnitude.
+
+Run the targeted checks with:
+
+```bash
+.venv/bin/python -m unittest discover -s tests -v
+```
+
+### Full comparison using the original batch protocol
+
+The input ablation now uses `run_knn_eball.sh` directly, sharing its original
+11 dataset/K pairs and five default seeds (0–4). The script explicitly reads
+`configs/default.yaml`: requested n=5000, train_ratio=0.7, epochs=100,
+lr=0.002, E-ball percentile=5.0 and scaling_factor=2.7. Existing dataset loaders
+produce n=4900 for grid and n=2490 for adult; the per-run metrics record actual n.
+
+```bash
+# Print the 55 dataset/seed commands without creating directories or training.
+bash run_knn_eball.sh --architecture legacy --compare-input-features --no-viz --dry-run
+
+# Full suite: 11 datasets × 5 seeds × 2 graph types × 3 inputs = 330 fits.
+GPU=0 bash run_knn_eball.sh --architecture legacy --compare-input-features --no-viz
+
+# The same full-scale protocol with only seed 0, or only local inputs.
+GPU=0 bash run_knn_eball.sh --architecture legacy --compare-input-features --no-viz --seed 0
+GPU=0 bash run_knn_eball.sh --architecture legacy --input-features local --no-viz
+```
+
+`--config` selects another YAML explicitly. `SEEDS="0 1"` also overrides the
+seed list; `--seed` takes precedence over that environment variable. Without
+input-mode flags, the script retains the default global-input experiment.
+`--no-viz` only skips plotting. CPU thread limits may be supplied using
+`OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS` and `MKL_NUM_THREADS`.
+
+At batch start the script copies the selected YAML to `batch_config.yaml` and
+uses that snapshot throughout. Each dataset/seed comparison reuses exactly the
+same graph tensors, three structural features, training indices and optimizer
+settings across modes. Each mode saves `training_eball.csv` and
+`training_knn.csv`; `train_dG_dropout` is the stochastic training loss before
+that epoch's parameter update, distinct from final evaluation-mode metrics.
+
+After each dataset/seed comparison, the batch refreshes:
+
+- `all_metrics.csv`: all completed fits and their run directories.
+- `summary.csv`: per-dataset/graph/input means, sample standard deviations and
+  seed counts; one-seed standard deviations are undefined.
+- `paired_deltas.csv`: per-seed input-variant minus global-baseline differences,
+  summarized by dataset and graph; a negative mean favors the variant.
+- `batch_status.txt`: `running`, `complete`, or a failure exit code.
+
+The final comparison validates the expected fit count before marking completion.
+You can also refresh a summary manually:
+
+```bash
+.venv/bin/python tools/summarize_input_ablation.py outputs/YOUR_BATCH
+```
+
+The earlier n=300, K=30 smoke comparison changed both sample count and K/n
+(10%, versus 18% for the full moon setup). It cannot isolate a sample-size effect.
+The full suite aligns the original protocol but still does not isolate why a
+variant changes performance. Potential explanations include optimization under
+a fixed 100-epoch budget, initialization/input magnitude, repeated use of the
+same structural features in multiplicative branches, and neighborhood averaging.
+Treat these as hypotheses until supported by controlled follow-up experiments.
+
+### GraphSAGE depth ablation
+
+The original model has **3 GraphSAGE convolutions**, followed by the
+64→32→2 output MLP. `model.num_layers` (default 3) or `--num-layers` controls
+the number of actual neighbor-aggregating `SAGEConv` operations.
+
+This depth comparison keeps the first two structural scale branches, the two
+original Dropout(0.3) sites and the output MLP. By default, each added hidden
+GraphSAGE layer also gets its own structural scale branch. Let `S(a,b)` mean SAGEConv(a,b) and
+`L(a,b)` mean a pointwise Linear(a,b) without neighbor aggregation. With the
+five-dimensional `global_local` input, the backbone is:
+
+| GraphSAGE layers | Backbone before the output MLP | Parameters |
+|---:|---|---:|
+| 1 | S(5,128) → L(128,128) → L(128,64) | 29,346 |
+| 2 | S(5,128) → S(128,128) → L(128,64) | 45,730 |
+| 3 | S(5,128) → S(128,128) → S(128,64) | 53,922 |
+| 4 | S(5,128) → S(128,128) → S(128,128) → S(128,64) | 87,330 |
+| 5 | S(5,128) → S(128,128) → S(128,128) → S(128,128) → S(128,64) | 120,738 |
+
+The first two blocks retain their density scaling, LeakyReLU and configurable dropout in
+all variants, including when the second block is pointwise at depth 1.
+Each additional 128-channel graph convolution now computes
+`LeakyReLU(SAGEConv(h, edges) * (1 + Linear_3_to_128(density)))`, with its own
+learnable Linear weights and bias. By default, only the first two blocks use
+dropout, reproducing prior experiments. Set `model.dropout_extra_layers: true`
+(or `--dropout-extra-layers`) to apply dropout after every extra 128-channel
+activation; `model.dropout_p` / `--dropout-p` sets the shared probability.
+`model.scale_extra_layers: false` or `--no-scale-extra-layers` reproduces the
+previous depth experiment (86,818 / 119,714 parameters at depths 4 / 5).
+Depths 1 / 2 / 3 are unaffected by this option; depth 5 has four density gates. The final 64-channel block has LeakyReLU, then the unchanged output
+MLP. Thus shallow variants keep pointwise processing while reducing graph
+propagation; they are not models with only one/two total neural network layers.
+
+The original three-layer model is initialized first. Its shared base-layer weights
+and the initial training RNG state are identical across depths. Extra-gate
+initialization is depth-dependent; additional dropout sites consume more random
+draws during training. A removed graph
+convolution becomes a linear map initialized with W_neighbor + W_self and the
+original bias, equivalent initially to SAGE on self-loop-only edges. Additional
+convolutions use the existing weight standard deviation of 1e-3. Extra gates
+are initialized after all extra convolutions, so toggling their presence keeps
+every shared parameter and the initial training RNG state identical. The new
+gates use the same Linear initialization as the original gates. Depth 3 keeps
+exact checkpoint keys, initialization and forward behavior for every input mode.
+
+```bash
+# Single graph/dataset experiment, sharing graph tensors and the split across depths.
+.venv/bin/python src/main.py --architecture legacy --no-dropout-extra-layers \
+  --dataset moon --K 900 --input-features global_local \
+  --compare-depths 1 2 3 4 5 --no-viz
+
+# Full original batch protocol: 11 datasets × 5 seeds × 2 graphs × 5 depths = 550 fits.
+GPU=1 bash run_knn_eball.sh --architecture legacy --no-dropout-extra-layers \
+  --input-features global_local \
+  --compare-depths 1 2 3 4 5 --no-viz
+
+# Also compare scaling against a completed older depth batch, pairing dataset/seed/graph/depth.
+GPU=1 bash run_knn_eball.sh --architecture legacy --no-dropout-extra-layers \
+  --input-features global_local --scale-extra-layers \
+  --compare-depths 1 2 3 4 5 --no-viz --reference-dir outputs/PREVIOUS_DEPTH_BATCH
+
+# Inspect commands without starting training.
+bash run_knn_eball.sh --architecture legacy --no-dropout-extra-layers \
+  --input-features global_local \
+  --compare-depths 1 2 3 4 5 --no-viz --dry-run
+
+# Train one particular legacy depth explicitly; the project default is uniform depth 3.
+.venv/bin/python src/main.py --architecture legacy --input-features global_local --num-layers 4
+```
+
+Depth comparisons must include 3 as the reference. Compare depth and input
+features in separate runs so each experiment varies one selected factor.
+All original dataset/K pairs, requested n=5000, 70% training nodes, 100 epochs,
+lr=0.002 and E-ball settings are retained in the full batch. Actual grid/adult
+sizes follow the original loaders. `--no-viz` skips per-run reconstruction
+plots; the final batch still generates the depth comparison figures.
+
+Each dataset/seed directory contains `depth_1/` through `depth_5/`, per-depth
+training loss CSVs and a shared `metrics.csv` recording depth, extra-layer scaling,
+number of density gates, dropout probability/placement/site count, parameter count,
+training time and all/train/test dG. After each completed dataset/seed comparison,
+the batch refreshes `all_metrics.csv`, `depth_summary.csv` and
+`paired_depth_deltas.csv`; negative paired differences favor that depth over 3.
+At successful completion it also writes `depth_comparison.md`,
+`depth_dG_all.png/.pdf` and `depth_dG_test.png/.pdf`, then marks
+`batch_status.txt` complete. Final means and sample standard deviations are
+computed across seeds separately for each dataset and graph.
+
+This compares reconstruction under a fixed training budget. Parameter count
+and the number of neighborhood aggregations change with depth; differences may
+also reflect convergence and the initialization rule. It does not establish
+each depth's optimum after individually tuning hyperparameters. Training times
+on a GPU shared with other jobs should not be interpreted as isolated speed
+benchmarks.
+
+
+Depth comparison figures follow `../visualize-skill.md`: E-ball uses blue
+circles/solid lines and KNN uses dark-teal squares/dashed lines. Thin curves show
+the five-seed means, faint points show individual seeds, and outlined markers
+identify the lowest mean. Independent logarithmic y axes expose differences that
+were compressed by depth-1 errors; both methods share the same scale within a
+dataset. The final panel summarizes best-depth frequency. PNG (300 dpi), PDF and
+SVG are exported from unchanged statistics.
+
+Ordinary labels use Arial and mathematical notation uses Computer Modern.
+PDF embeds both font subsets; SVG retains text.
+
+With `--reference-dir`, summaries also include `paired_scaling_deltas.csv`,
+`scaling_summary.csv` and `scaling_comparison.md`. Negative differences
+(new minus old dG) favor the added scaling. The comparison validates per-run
+configuration, uses matching seeds, and reports unchanged depths 1–3 as
+reproducibility controls. Separate GPU runs need not be bitwise identical.
+
+
+### Selected three-layer Uniform GraphSAGE
+
+`configs/depth_dropout.yaml` selects `model.architecture: uniform`, implemented
+by `GraphSAGE_UniformScale`. Depth L means L complete 128D GraphSAGE blocks,
+L independent Linear(3,128) density gates and L Dropout(0.3) sites, including
+at depths 1 and 2. The common pointwise output head is Linear128→64→32→2,
+with LeakyReLU after its first two linears and no graph aggregation or dropout.
+There are no shallow replacement blocks. Input is global + structural 5D.
+
+The completed ablation evaluated depths 1, 2, 3, 4, 5, 6, 8 and 10 in 880 fits
+under the 11-dataset, 5-seed, 2-graph protocol. Depths 3 and 4 each achieved the
+lowest held-out mean in 7 of 22 dataset/graph conditions. Depth 3 is now the
+project default because it matches that win count with 29.7% fewer parameters
+and about 31.5% less mean training time than depth 4. All-node and held-out
+best-depth selections agree in all 22 conditions. See
+`docs/final_3layer_config.md` and `docs/depth_dropout_plan.md`.
+
+The previous architecture remains available as `architecture: legacy`;
+metrics and summaries distinguish versions. Uniform depth 3 is a new model,
+not the historical baseline. Compare depths within the same architecture.
+
+```bash
+# Current default: one three-layer uniform model.
+.venv/bin/python src/main.py --config configs/default.yaml
+
+# Full 11-dataset × 5-seed run using the selected model.
+GPU=0 bash run_knn_eball.sh --no-viz
+
+# Reproduce the completed depth ablation.
+GPU=2 bash run_knn_eball.sh --config configs/depth_dropout.yaml \
+  --compare-depths 1 2 3 4 5 6 8 10 --no-viz
+```
+
+Add `--dry-run` to preview commands without training. Each fresh batch freezes
+its executable code, local Adult data, config, fonts and dependency metadata;
+training uses the snapshot. With a fixed seed, common uniform block prefixes
+(including gates), the MLP head and initial training RNG state match across
+depths. Dropout draws grow with depth; GPU training need not be bitwise identical.
+Old-versus-uniform differences also include backbone/head changes and cannot
+be attributed solely to dropout or scaling.

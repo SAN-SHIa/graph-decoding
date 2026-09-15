@@ -14,7 +14,7 @@ from torch_geometric.data import Data
 
 from data import GraphInputs, ROOT, make_inputs, validate_splits
 from icml2023 import reconstruct
-from models import Ours, make_model
+from models import Ours, OursUniform3, make_model
 from training import EdgeSampler, linear_probes
 
 
@@ -39,6 +39,20 @@ class ProtocolTests(unittest.TestCase):
         original = source.GraphSAGE_SimpleScale().eval()
         torch.manual_seed(4)
         port = Ours(dim=2).eval()
+        for key, value in original.state_dict().items():
+            torch.testing.assert_close(value, port.state_dict()[key], rtol=0, atol=0)
+        data = Data(x=torch.cat((self.graph.base, self.graph.structural), 1),
+                    edge_index=self.graph.edge_index)
+        torch.testing.assert_close(original(data), port(self.graph), rtol=0, atol=0)
+
+    def test_uniform_three_layer_port_is_exact_at_dim_two(self):
+        source = load_module(ROOT.parent / "src" / "utils" / "model.py", "current_model")
+        torch.manual_seed(4)
+        original = source.GraphSAGE_UniformScale(
+            input_features="global_local", num_layers=3, dropout_p=0.3).eval()
+        torch.manual_seed(4)
+        port = OursUniform3(dim=2, dropout_p=0.3).eval()
+        self.assertEqual(set(original.state_dict()), set(port.state_dict()))
         for key, value in original.state_dict().items():
             torch.testing.assert_close(value, port.state_dict()[key], rtol=0, atol=0)
         data = Data(x=torch.cat((self.graph.base, self.graph.structural), 1),
@@ -80,7 +94,7 @@ class ProtocolTests(unittest.TestCase):
 
     def test_encoders_only_accept_graph_information(self):
         self.assertEqual(set(GraphInputs.__dataclass_fields__), {"base", "structural", "edge_index", "degree"})
-        for method in ("gcn", "gat", "gin", "sage", "pna", "ours"):
+        for method in ("gcn", "gat", "gin", "sage", "pna", "ours", "ours_uniform3"):
             with self.subTest(method=method):
                 torch.manual_seed(3)
                 model = make_model(method, self.graph).eval()

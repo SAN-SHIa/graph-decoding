@@ -50,7 +50,7 @@ def generate_report(output):
              f"- 种子：{config['seeds']}；划分种子固定为 {config['split_seed']}。标准差反映模型/地标随机性，不是跨划分置信区间。",
              f"- ICML：{config['landmarks']} 个地标，{config['dim']} 维，保留作者数值恢复算法；没有编码器训练。",
              f"- GNN/ours：{config['dim']} 维、{config['epochs']} 轮相同的无标签边重构目标，最后一轮冻结；分类标签不进入编码器。",
-             "- 所有普通 GNN 使用与 ours 相同的五个结构派生输入字段；ours 将三个字段用于缩放，其余用于主干。",
+             "- 所有普通 GNN 使用相同的五个结构派生输入字段；legacy ours 以两个字段为主干、三个字段缩放；ours_uniform3 首层使用全部五个字段且每层缩放。",
              "- 所有可见边参与编码器训练是传导式节点分类设置；这些实验不构成链接预测效果验证。",
              "- GNN 自监督训练是本项目的适配，不是原作者第 5.2 节使用的训练过程。", ""]
     for probe, title in (("author", "作者分类器设置：原始表示、C=1、max_iter=1000"),
@@ -66,18 +66,26 @@ def generate_report(output):
             lines.append(f"| {row['dataset']} | {row['method']} | {row['runs']} | {acc} | {f1} | "
                          f"{row['representation_seconds_mean']:.1f} | {row['lr_nonconverged_runs']} |")
         lines.append("")
-    lines += ["## ours 与同输入 GraphSAGE 的配对差值", "",
+    lines += ["## ours 系列的配对差值", "",
               "以下使用补充标准化分类器，单位为 Accuracy 百分点。", ""]
     for dataset in config["datasets"]:
         by_method = {(r["method"], r["seed"]): r for r in results if r["dataset"] == dataset}
-        differences = []
-        for seed in config["seeds"]:
-            if ("ours", seed) in by_method and ("sage", seed) in by_method:
-                differences.append(100 * (by_method["ours", seed]["probes"]["tuned"]["test"]["accuracy"]
-                                          - by_method["sage", seed]["probes"]["tuned"]["test"]["accuracy"]))
-        if differences:
-            lines.append(f"- {dataset}: 平均差值 {np.mean(differences):+.2f}；"
-                         f"{sum(d > 0 for d in differences)}/{len(differences)} 个种子高于 GraphSAGE。")
+        comparisons = (("ours", "sage", "legacy ours - GraphSAGE"),
+                       ("ours_uniform3", "ours", "uniform3 - legacy ours"),
+                       ("ours_uniform3", "sage", "uniform3 - GraphSAGE"))
+        pieces = []
+        for left, right, label in comparisons:
+            differences = []
+            for seed in config["seeds"]:
+                if (left, seed) in by_method and (right, seed) in by_method:
+                    differences.append(100 * (
+                        by_method[left, seed]["probes"]["tuned"]["test"]["accuracy"]
+                        - by_method[right, seed]["probes"]["tuned"]["test"]["accuracy"]))
+            if differences:
+                pieces.append(f"{label} {np.mean(differences):+.2f} "
+                              f"({sum(d > 0 for d in differences)}/{len(differences)} seeds > 0)")
+        if pieces:
+            lines.append(f"- {dataset}: " + "；".join(pieces) + "。")
     lines += ["", "## 解释范围", "",
               "真实网络的分类结果评估结构表示的预测价值，不验证真实隐含坐标的恢复误差。",
               "普通 GNN 和 ours 采用相同自监督目标；ICML 是构造式恢复算法，表示生成方式不同。",
@@ -103,7 +111,7 @@ def plot_summary(summary, config, output):
             rows = [r for r in summary if r["dataset"] == dataset and r["probe"] == probe]
             ax = axes[i, j]
             labels = [r["method"] for r in rows]
-            colors = ["#c95536" if r["method"] == "ours" else "#247b7b" if r["method"] == "icml2023"
+            colors = ["#d9902f" if r["method"] == "ours_uniform3" else "#c95536" if r["method"] == "ours" else "#247b7b" if r["method"] == "icml2023"
                       else "#70859c" for r in rows]
             ax.barh(labels, [100*r["accuracy_mean"] for r in rows],
                     xerr=[100*r["accuracy_std"] for r in rows], color=colors, capsize=3)

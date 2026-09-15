@@ -1,0 +1,30 @@
+# Selected uniform architecture: L SAGEConv + L scale branches + L dropout sites.
+# The completed ablation used --compare-depths 1 2 3 4 5 6 8 10.
+task:
+  dataset: moon
+  n: 5000
+  m: 500
+  train_ratio: 0.7
+graph:
+  knn_k_divisor: 10.0
+  eball_percentile: 5.0
+  eball_scaling_factor: 2.7
+  K: 900
+model:
+  architecture: uniform
+  input_features: global_local
+  num_layers: 3
+  scale_extra_layers: true
+  dropout_p: 0.3
+  dropout_extra_layers: true
+training:
+  epochs: 100
+  lr: 0.002
+runtime:
+  seed: 0
+  device: auto
+visualization:
+  keep_percentile: 97.0
+  fallback_keep_percentile: 95.0
+  min_keep_ratio: 0.5
+  n_concurrency: 15

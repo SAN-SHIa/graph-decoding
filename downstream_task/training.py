@@ -91,6 +91,13 @@ def fit_encoder(method, graph, seed, dim, epochs, lr, max_edges, device, log_eve
         "negative_ratio": 1, "embedding_mean_std": float(embedding.std(axis=0).mean()),
         "history": history,
     }
+    if method == "ours":
+        meta.update({"architecture": "legacy_GraphSAGE_SimpleScale", "graph_layers": 3,
+                     "scale_branches": 2, "dropout_sites": 2, "input_fields": 5})
+    elif method == "ours_uniform3":
+        meta.update({"architecture": "GraphSAGE_UniformScale", "graph_layers": 3,
+                     "scale_branches": 3, "dropout_sites": 3, "dropout_p": 0.3,
+                     "input_fields": 5, "configuration": "configs/depth_dropout.yaml"})
     return embedding, meta, state
 
 

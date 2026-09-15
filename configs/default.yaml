@@ -9,6 +9,19 @@ graph:
   eball_percentile: 5.0
   eball_scaling_factor: 2.7
   K: 900
+
+model:
+  # Selected after the 1/2/3/4/5/6/8/10-layer uniform depth ablation.
+  architecture: uniform
+  # [avg_degree, n, stationary score, degree, clustering] for every node.
+  input_features: global_local
+  # Three complete SAGEConv(.,128) blocks; each has its own structural gate/dropout.
+  num_layers: 3
+  # Uniform mode requires both settings so every graph block is treated equally.
+  scale_extra_layers: true
+  dropout_p: 0.3
+  dropout_extra_layers: true
+
 training:
   epochs: 100
   lr: 0.002

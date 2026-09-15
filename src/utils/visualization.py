@@ -393,7 +393,11 @@ def spawn_detached_viz(log_file, x, A_graph, viz_results, n, dataset_name, viz_c
     sys.stderr.flush()
     pid = os.fork()
     if pid > 0:
-        return  # parent: continue immediately (slot stays held via the child)
+        # The child inherited the lock. Keeping the parent's copy open would
+        # prevent later variants in the same process from reusing this slot.
+        if slot_fd is not None:
+            os.close(slot_fd)
+        return
 
     # First child: fork again, then exit so the grandchild is reparented to
     # init and fully detached from the main process.
@@ -420,3 +424,29 @@ def spawn_detached_viz(log_file, x, A_graph, viz_results, n, dataset_name, viz_c
         sys.stdout.flush()
         sys.stderr.flush()
         os._exit(0)
+
+
+def visualize_uniform_scales(scales, output_dir, logger):
+    """Display all real scale branches, including the single branch at depth 1."""
+    if not scales:
+        raise ValueError("At least one scale branch is required")
+    os.makedirs(output_dir, exist_ok=True)
+    with plt.rc_context():
+        configure_plot_fonts()
+        count = len(scales)
+        columns = min(3, count)
+        rows = (count + columns - 1) // columns
+        fig, axes = plt.subplots(rows, columns, figsize=(4.5 * columns, 3.1 * rows), squeeze=False)
+        for index, (axis, scale) in enumerate(zip(axes.flat, scales), start=1):
+            factor = 1 + np.asarray(scale)
+            axis.hist(factor.ravel(), bins=60, color='#0167F0', alpha=0.8)
+            axis.set(title=f'Block {index}', xlabel='Multiplicative factor (1 + scale)', ylabel='Count')
+            axis.spines[['top', 'right']].set_visible(False)
+            logger.info(f'Block {index}: factor mean={factor.mean():.6g}, std={factor.std():.6g}')
+        for axis in list(axes.flat)[count:]:
+            axis.set_visible(False)
+        fig.suptitle(f'{count} GraphSAGE blocks / {count} independent density gates')
+        fig.tight_layout()
+        for extension in ('png', 'pdf'):
+            fig.savefig(os.path.join(output_dir, f'all_scale_branches.{extension}'), dpi=300)
+        plt.close(fig)

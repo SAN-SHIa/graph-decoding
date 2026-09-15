@@ -23,10 +23,11 @@
 | structural_lr | `[平均度, n, 中心性, 度数, 聚类系数]` | 三个统计量标准化，直接接 LR |
 | gcn / gat / gin / sage / pna | 相同目标训练的 3 层图自编码器 | 与 ours 相同的五个结构派生字段；无类别监督 |
 | ours | 原生 GraphSAGE_SimpleScale 的独立移植 | 两个主干输入 + 三个缩放输入；输出由 2 维改为 8 维 |
+| ours_uniform3 | `configs/depth_dropout.yaml` 选出的三层 GraphSAGE_UniformScale | 完整五维首层输入；三层各有独立缩放和 Dropout；输出改为 8 维 |
 
 **普通 GNN 和 ours 的预训练是本项目的适配，不是原论文第 5.2 节的训练算法。** 原论文这部分用构造式恢复，不需要训练一个任意的 GNN；可学习编码器则必须明确训练信号。本实验采用统一的正边/非边内积二分类目标：正负比 1:1、Adam、固定 100 轮、lr=0.002、梯度范数裁剪 1，不通过分类标签选择编码器检查点。
 
-所有学习模型共享 128、128、64 三层宽度和 `64→32→8` 输出头，LeakyReLU 斜率 0.01、前两层 dropout 0.3。PNA 使用 mean/min/max/std 和 identity/amplification/attenuation。参数量不同，结果中明确记录；没有声称参数量严格相等。
+历史方法保持原来的 128、128、64 三层宽度和 `64→32→8` 输出头，LeakyReLU 斜率 0.01、前两层 dropout 0.3。`ours_uniform3` 严格移植当前选定结构：三个完整的 128 维 GraphSAGE 块，每块都有 `Linear(3,128)` 缩放和 Dropout(0.3)，再接 `128→64→32→8` 逐节点输出头。PNA 使用 mean/min/max/std 和 identity/amplification/attenuation。参数量不同，结果中明确记录；没有声称参数量严格相等。
 
 `ours` 保留原实现的参数初始化、乘法缩放和前向计算；维度设为 2 时与原模型逐参数、逐输出一致，由测试验证。普通 GraphSAGE 获得相同三个结构统计量的拼接输入，作为重要的信息量对照。所有学习模型都没有外部属性或可学习节点 ID。
 
@@ -51,7 +52,7 @@
 # 验证移植与实验协议。
 .venv/bin/python downstream_task/test_protocol.py
 
-# 完整的四数据集、三个种子、九组方法冻结表示对比。
+# 完整的四数据集、三个种子、十组方法冻结表示对比（含新 uniform3 组）。
 .venv/bin/python downstream_task/run.py --datasets Cora CiteSeer PubMed Photo --seeds 0 1 2 --epochs 100 --jobs 3 --threads 1 --output downstream_task/outputs/verification
 
 # 在相同代码与参数下恢复中断运行。
