@@ -53,6 +53,16 @@ def generate_report(output):
              "- 所有普通 GNN 使用相同的五个结构派生输入字段；legacy ours 以两个字段为主干、三个字段缩放；ours_uniform3 首层使用全部五个字段且每层缩放。",
              "- 所有可见边参与编码器训练是传导式节点分类设置；这些实验不构成链接预测效果验证。",
              "- GNN 自监督训练是本项目的适配，不是原作者第 5.2 节使用的训练过程。", ""]
+    if "improvement_protocol" in config:
+        lines[lines.index(next(line for line in lines if line.startswith("- GNN/ours：")))] = (
+            f"- 学习方法输出{config['dim']}维、固定{config['epochs']}轮；C/BC及游走对照用边+多跳目标，其他组用边目标。")
+        lines[lines.index(next(line for line in lines if line.startswith("- 所有普通 GNN 使用")))] = (
+            "- A/C及历史参照使用原五字段信息；B/BC及位置对照增加500地标距离输入。各组参数与计算量不同。")
+        lines += ["- 本轮主指标：标准化、验证集选择C的LR测试Accuracy；Macro-F1与作者LR均完整报告。",
+                  "- 首轮无编码器超参数搜索；方案D未运行。地标仅来自图结构，不使用ICML输出。",
+                  "- 每轮正对总量固定；联合目标用约一半边对、一半2/4/8步游走对，各有同量负例。",
+                  "- 位置预处理在同种子内缓存，每个位置方法的报告时间均包含该预处理成本。",
+                  "- 硬件共享负载较高，计时只作运行记录；详细预先固定方案见IMPROVEMENT_PLAN.md。", ""]
     for probe, title in (("author", "作者分类器设置：原始表示、C=1、max_iter=1000"),
                          ("tuned", "补充公平评估：仅用训练集标准化，验证集选择 C")):
         lines += [f"## {title}", "", "指标为测试集百分数：均值 ± 样本标准差。", "",
@@ -73,6 +83,14 @@ def generate_report(output):
         comparisons = (("ours", "sage", "legacy ours - GraphSAGE"),
                        ("ours_uniform3", "ours", "uniform3 - legacy ours"),
                        ("ours_uniform3", "sage", "uniform3 - GraphSAGE"))
+        if "improvement_protocol" in config:
+            comparisons += (("a_stable", "ours_uniform3", "A - uniform3"),
+                            ("b_landmark", "ours", "B - ours"),
+                            ("c_walk", "ours", "C - ours"),
+                            ("bc_landmark_walk", "b_landmark", "BC - B"),
+                            ("bc_landmark_walk", "c_walk", "BC - C"),
+                            ("b_landmark", "control_landmark_sage", "B - positional SAGE"),
+                            ("bc_landmark_walk", "control_landmark_sage_walk", "BC - positional SAGE+walk"))
         pieces = []
         for left, right, label in comparisons:
             differences = []
@@ -88,7 +106,8 @@ def generate_report(output):
             lines.append(f"- {dataset}: " + "；".join(pieces) + "。")
     lines += ["", "## 解释范围", "",
               "真实网络的分类结果评估结构表示的预测价值，不验证真实隐含坐标的恢复误差。",
-              "普通 GNN 和 ours 采用相同自监督目标；ICML 是构造式恢复算法，表示生成方式不同。",
+              ("各改进组的目标与输入遵循固定方案；ICML是构造式恢复算法。" if "improvement_protocol" in config else
+               "普通 GNN 和 ours 采用相同自监督目标；ICML 是构造式恢复算法，表示生成方式不同。"),
               "原生 ours 没有地标身份输入；ICML 的地标和全局最短路提供了不同的结构归纳偏置。",
               "学习方法使用固定训练预算而未逐方法穷尽调参；结果不能作为各架构最佳性能或普遍优劣结论。",
               "作者分类器对表示尺度敏感；未收敛警告已保留，应同时查看补充标准化评估。", "",

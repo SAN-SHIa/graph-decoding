@@ -10,12 +10,16 @@ import yaml
 import csv
 import logging
 import multiprocessing
+import json
+from pathlib import Path
 
 import torch
 import torch.optim as optim
 from torch_geometric.data import Data
 
-from utils.model import GraphSAGE_SimpleScale, GraphSAGE_UniformScale, moon, stationary, dG, seed_everything
+from utils.model import GraphSAGE_SimpleScale, GraphSAGE_UniformScale, PositionMLP, BCSkip, moon, stationary, dG, seed_everything
+from utils.position import landmark_features
+from utils.pgnn import anchor_features, PGNNEncoder
 from utils.logging import setup_logger, make_run_dir
 from utils.datasets import get_dataset_by_name
 from utils.visualization import visualize_scale_distribution, visualize_uniform_scales, spawn_detached_viz
@@ -203,9 +207,196 @@ def prepare_eball_features(D, n, graph_cfg):
     
     return A_eball, edge_index_eball, density_eball
 
-def run_training(n, x, train_ind, edge_index, density, A, tag, training_cfg, graph_cfg, seed, device="auto", input_features="global", history_path=None, num_layers=3, run_stats=None, scale_extra_layers=True, dropout_p=0.3, dropout_extra_layers=False, architecture="legacy", return_all_scales=False):
+def run_position_training(n, x, train_ind, edge_index, tag, training_cfg, seed, device,
+                          landmarks, history_path, run_stats, return_all_scales,
+                          architecture="position_mlp", density=None, A=None):
+    """Same dG supervision/evaluation as legacy training; only the encoder changes."""
+    device = resolve_device(device)
+    epochs = int(training_cfg.get("epochs", 100))
+    if epochs < 1:
+        raise ValueError("training.epochs must be at least 1")
+    if np.asarray(x).shape != (n, 2) or not 0 < len(train_ind) <= n:
+        raise ValueError("Expected N×2 coordinate targets and a nonempty training subset")
+    positions, metadata = landmark_features(edge_index, n, landmarks, seed)
+    seed_everything(seed)
+    if architecture == "position_mlp":
+        net = PositionMLP(positions.shape[1], output_dim=2).to(device)
+        data = Data(x=positions.to(device))
+    elif architecture in ("bc_skip", "bc_skip_main", "bc_skip_bypass"):
+        if density is None or density.shape != (n, 3) or A is None:
+            raise ValueError("bc_skip needs the original graph and N×3 structural fields")
+        ablation = {"bc_skip": None, "bc_skip_main": "main_only", "bc_skip_bypass": "skip_only"}[architecture]
+        net = BCSkip(positions.shape[1], output_dim=2, ablation=ablation).to(device)
+        base = torch.tensor([int(calculate_average_degree(A)), n], dtype=torch.float32).repeat(n, 1)
+        data = Data(x=torch.cat((base, density.detach().cpu()), 1).to(device),
+                    edge_index=edge_index.to(device), positions=positions.to(device))
+    else:
+        raise ValueError(f"Unknown landmark architecture: {architecture}")
+    name = type(net).__name__
+    targets = torch.as_tensor(x, dtype=torch.float32, device=device)
+    indices = train_ind.to(device)
+    optimizer = optim.Adam(net.parameters(), lr=float(training_cfg.get("lr", .002)))
+    logger.info(f"{name}: landmarks={positions.shape[1]}, output=2, loss=dG, "
+                f"gates={net.num_scale_branches}, dropout_sites={net.num_dropout_sites}; "
+                "topology-derived inputs, training-node coordinates as supervision; no edge/walk loss")
+    if device.type == "cuda":
+        torch.cuda.synchronize(device)
+    start = time.perf_counter()
+    history = []
+    net.train()
+    for epoch in tqdm.trange(epochs, desc=f"{name}_{tag}_dG"):
+        rec = net(data)
+        loss = dG(targets[indices], rec[indices])
+        if not torch.isfinite(loss):
+            raise FloatingPointError(f"{name}: nonfinite dG")
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+        history.append((epoch + 1, float(loss.detach())))
+    if device.type == "cuda":
+        torch.cuda.synchronize(device)
+    if run_stats is not None:
+        run_stats.update(num_parameters=sum(p.numel() for p in net.parameters()),
+                         train_seconds=time.perf_counter() - start,
+                         num_scale_branches=net.num_scale_branches, num_dropout_sites=net.num_dropout_sites, landmarks=positions.shape[1],
+                         position_preprocessing_seconds=metadata["preprocessing_seconds"])
+    net.eval()
+    with torch.no_grad():
+        rec, scales = net(data, return_scales=True)
+        rec_np = rec.cpu().numpy()
+        scales_np = [scale.cpu().numpy() for scale in scales]
+    R, _ = orthogonal_procrustes(x, rec_np)
+    aligned = rec_np @ R.T
+    score = float(dG(torch.as_tensor(x, dtype=torch.float32), torch.as_tensor(aligned, dtype=torch.float32)))
+    if history_path is not None:
+        path = Path(history_path)
+        with path.open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.writer(handle)
+            writer.writerow(["epoch", "train_dG"])
+            writer.writerows(history)
+        path.with_suffix(".json").write_text(json.dumps({**metadata, "architecture": architecture,
+                                                       "loss": "dG", "output_dim": 2,
+                                                       "structural_preprocessing": "src/main.py graph feature pipeline" if architecture in ("bc_skip", "bc_skip_main") else None,
+                                                       "message_edges": "original edge_index unchanged" if architecture in ("bc_skip", "bc_skip_main") else None}, indent=2), encoding="utf-8")
+        torch.save({"model_state_dict": {k: v.detach().cpu() for k, v in net.state_dict().items()},
+                    "architecture": architecture, "landmarks": positions.shape[1], "output_dim": 2, "seed": seed}, path.with_suffix(".pt"))
+        np.savez_compressed(path.with_suffix(".npz"), positions=positions.numpy(),
+                            landmark_nodes=np.array(metadata["landmark_nodes"]),
+                            reconstruction=rec_np, aligned=aligned, train_indices=indices.cpu().numpy(),
+                            **({"structural_input": data.x.cpu().numpy(), "edge_index": data.edge_index.cpu().numpy()}
+                               if architecture in ("bc_skip", "bc_skip_main") else {}))
+    logger.info(f"{name}_{tag} completed: dG={score:.6f}")
+    if return_all_scales:
+        return aligned, score, scales_np
+    return aligned, score, scales_np[0] if scales_np else None, scales_np[1] if len(scales_np) > 1 else None
+
+
+def run_pgnn_training(n, x, train_ind, edge_index, tag, training_cfg, seed, device,
+                      history_path, run_stats, return_all_scales, density=None, A=None,
+                      pgnn_input="structural"):
+    """Official two-layer P-GNN encoder under the same dG supervision as the SAGE runs.
+
+    Anchor sets (official get_random_anchorset, c=1, sampled once per graph and
+    seed) replace landmark identities; each node aggregates its nearest member
+    of every anchor set, weighted by 1/(1+hops). pgnn_input selects the
+    first-layer input: "structural" uses the same fields as BCSkip (log1p
+    global counts plus the three standardized structural statistics);
+    "ones" is the official feature-free treatment (email dataset /
+    --rm_feature mode): a single all-ones column, so anchor distances are
+    the only node-level signal.
+    """
+    device = resolve_device(device)
+    epochs = int(training_cfg.get("epochs", 100))
+    if epochs < 1:
+        raise ValueError("training.epochs must be at least 1")
+    if np.asarray(x).shape != (n, 2) or not 0 < len(train_ind) <= n:
+        raise ValueError("Expected N×2 coordinate targets and a nonempty training subset")
+    if pgnn_input == "structural":
+        if density is None or density.shape != (n, 3) or A is None:
+            raise ValueError("pgnn needs the original graph and N×3 structural fields")
+        base = torch.tensor([int(calculate_average_degree(A)), n], dtype=torch.float32).repeat(n, 1)
+        fields = torch.cat((torch.log1p(base), density.detach().cpu()), 1)
+    elif pgnn_input == "ones":
+        fields = torch.ones((n, 1))
+    else:
+        raise ValueError(f"Unknown pgnn_input: {pgnn_input!r}")
+    dists_max, dists_argmax, metadata = anchor_features(edge_index, n, seed)
+    seed_everything(seed)
+    net = PGNNEncoder(dists_max.shape[1], output_dim=2, input_dim=fields.shape[1]).to(device)
+    data = Data(x=fields.to(device), dists_max=dists_max.to(device), dists_argmax=dists_argmax.to(device))
+    name = type(net).__name__
+    targets = torch.as_tensor(x, dtype=torch.float32, device=device)
+    indices = train_ind.to(device)
+    optimizer = optim.Adam(net.parameters(), lr=float(training_cfg.get("lr", .002)))
+    logger.info(f"{name}: anchor_sets={dists_max.shape[1]}, output=2, loss=dG, dropout=0.5, "
+                f"input={pgnn_input} ({fields.shape[1]} column{'s' if fields.shape[1] > 1 else ''}); "
+                f"official ICML 2019 P-GNN backbone (commit {metadata['official_commit'][:7]}) plus "
+                "Linear(anchor_sets, 2) head; training-node coordinates as supervision; no edge/walk loss")
+    if device.type == "cuda":
+        torch.cuda.synchronize(device)
+    start = time.perf_counter()
+    history = []
+    net.train()
+    for epoch in tqdm.trange(epochs, desc=f"{name}_{tag}_dG"):
+        rec = net(data)
+        loss = dG(targets[indices], rec[indices])
+        if not torch.isfinite(loss):
+            raise FloatingPointError(f"{name}: nonfinite dG")
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+        history.append((epoch + 1, float(loss.detach())))
+    if device.type == "cuda":
+        torch.cuda.synchronize(device)
+    if run_stats is not None:
+        run_stats.update(num_parameters=sum(p.numel() for p in net.parameters()),
+                         train_seconds=time.perf_counter() - start,
+                         num_scale_branches=net.num_scale_branches, num_dropout_sites=net.num_dropout_sites,
+                         anchor_sets=dists_max.shape[1],
+                         anchor_preprocessing_seconds=metadata["preprocessing_seconds"])
+    net.eval()
+    with torch.no_grad():
+        rec, scales = net(data, return_scales=True)
+        rec_np = rec.cpu().numpy()
+    R, _ = orthogonal_procrustes(x, rec_np)
+    aligned = rec_np @ R.T
+    score = float(dG(torch.as_tensor(x, dtype=torch.float32), torch.as_tensor(aligned, dtype=torch.float32)))
+    if history_path is not None:
+        path = Path(history_path)
+        with path.open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.writer(handle)
+            writer.writerow(["epoch", "train_dG"])
+            writer.writerows(history)
+        path.with_suffix(".json").write_text(json.dumps({**metadata, "architecture": "pgnn",
+                                                       "loss": "dG", "output_dim": 2, "pgnn_input": pgnn_input,
+                                                       "head": "Linear(anchor_count, 2) after the official row-L2-normalized position output",
+                                                       "input_fields": ("2 log1p global counts + 3 standardized structural statistics"
+                                                                        if pgnn_input == "structural" else
+                                                                        "single all-ones column (official email/--rm_feature feature-free treatment)"),
+                                                       "message_passing": "nearest anchor-set member per set, weight 1/(1+hops)"}, indent=2), encoding="utf-8")
+        torch.save({"model_state_dict": {k: v.detach().cpu() for k, v in net.state_dict().items()},
+                    "architecture": "pgnn", "anchor_sets": dists_max.shape[1], "output_dim": 2,
+                    "pgnn_input": pgnn_input, "seed": seed}, path.with_suffix(".pt"))
+        np.savez_compressed(path.with_suffix(".npz"), input_fields=fields.numpy(),
+                            dists_max=dists_max.numpy(), dists_argmax=dists_argmax.numpy(),
+                            reconstruction=rec_np, aligned=aligned, train_indices=indices.cpu().numpy())
+    logger.info(f"{name}_{tag} completed: dG={score:.6f}")
+    if return_all_scales:
+        return aligned, score, scales
+    return aligned, score, scales[0] if scales else None, scales[1] if len(scales) > 1 else None
+
+
+def run_training(n, x, train_ind, edge_index, density, A, tag, training_cfg, graph_cfg, seed, device="auto", input_features="global", history_path=None, num_layers=3, run_stats=None, scale_extra_layers=True, dropout_p=0.3, dropout_extra_layers=False, architecture="legacy", return_all_scales=False, landmarks=500, pgnn_input="structural"):
     """Run GraphSAGE training and return aligned reconstruction and score."""
 
+    if architecture in ("position_mlp", "bc_skip", "bc_skip_main", "bc_skip_bypass"):
+        return run_position_training(n, x, train_ind, edge_index, tag, training_cfg, seed,
+                                     device, landmarks, history_path, run_stats, return_all_scales,
+                                     architecture=architecture, density=density, A=A)
+    if architecture == "pgnn":
+        return run_pgnn_training(n, x, train_ind, edge_index, tag, training_cfg, seed,
+                                 device, history_path, run_stats, return_all_scales,
+                                 density=density, A=A, pgnn_input=pgnn_input)
     device = resolve_device(device)
     logger.info(f"🖥️ Training device: {device}")
 
@@ -308,8 +499,14 @@ def main():
                         help="First-layer input: global (2), local (3), or global_local (5)")
     parser.add_argument("--compare-input-features", action="store_true",
                         help="Train all three input variants on the same graphs and training split")
-    parser.add_argument("--architecture", choices=["legacy", "uniform"], default=None,
-                        help="uniform: L complete graph/scale/dropout blocks and a shared MLP head; legacy: previous architecture")
+    parser.add_argument("--landmarks", type=int, default=None, help="Number of graph-hop landmarks for position_mlp/bc_skip (default 500)")
+    parser.add_argument("--architecture", choices=["legacy", "uniform", "position_mlp", "bc_skip", "bc_skip_main", "bc_skip_bypass", "pgnn"], default=None,
+                        help="uniform: L complete graph/scale/dropout blocks and a shared MLP head; pgnn: official ICML 2019 P-GNN backbone; "
+                             "bc_skip_main/bc_skip_bypass: BCSkip ablations keeping only the GraphSAGE trunk / the position-skip path; legacy: previous architecture")
+    parser.add_argument("--pgnn-input", choices=["structural", "ones"], default=None,
+                        help="pgnn first-layer input: structural (5 structural fields, like the SAGE baselines) or "
+                             "ones (official feature-free treatment: single all-ones column, as in the official "
+                             "email dataset / --rm_feature mode)")
     parser.add_argument("--num-layers", type=int, default=None, help="Number of neighbor-aggregating GraphSAGE layers (default: 3)")
     parser.add_argument("--compare-depths", type=int, nargs="+", default=None,
                         help="Compare specified depths on the same graph/split; include 3 as the baseline, e.g. 1 2 3 4 5")
@@ -337,11 +534,16 @@ def main():
     if args.epochs is not None:
         training_cfg["epochs"] = args.epochs
     architecture = args.architecture or config.get("model", {}).get("architecture", "legacy")
-    if architecture not in ("legacy", "uniform"):
+    if architecture not in ("legacy", "uniform", "position_mlp", "bc_skip", "bc_skip_main", "bc_skip_bypass", "pgnn"):
         parser.error(f"Unknown model.architecture: {architecture!r}")
     input_features = args.input_features or config.get("model", {}).get("input_features", "global")
-    if input_features not in GraphSAGE_SimpleScale.INPUT_DIMS:
+    if input_features not in GraphSAGE_SimpleScale.INPUT_DIMS and not (architecture in ("position_mlp", "bc_skip_bypass") and input_features == "landmark"):
         parser.error(f"Unknown model.input_features: {input_features!r}")
+    pgnn_input = args.pgnn_input or config.get("model", {}).get("pgnn_input", "structural")
+    if pgnn_input not in ("structural", "ones"):
+        parser.error(f"Unknown model.pgnn_input: {pgnn_input!r}")
+    if pgnn_input != "structural" and architecture != "pgnn":
+        parser.error("--pgnn-input only applies to the pgnn architecture")
     feature_modes = list(GraphSAGE_SimpleScale.INPUT_DIMS) if args.compare_input_features else [input_features]
     num_layers = args.num_layers if args.num_layers is not None else int(config.get("model", {}).get("num_layers", 3))
     scale_extra_layers = (args.scale_extra_layers if args.scale_extra_layers is not None
@@ -358,7 +560,7 @@ def main():
     if architecture == "uniform" and (not scale_extra_layers or not dropout_extra_layers):
         parser.error("uniform architecture requires scale_extra_layers=true and dropout_extra_layers=true")
     depths = args.compare_depths if args.compare_depths is not None else [num_layers]
-    if num_layers < 1 or any(depth < 1 for depth in depths) or len(depths) != len(set(depths)):
+    if architecture != "position_mlp" and (num_layers < 1 or any(depth < 1 for depth in depths) or len(depths) != len(set(depths))):
         parser.error("Depths must be distinct positive integers")
     if args.compare_depths is not None:
         if args.compare_input_features:
@@ -367,6 +569,24 @@ def main():
             parser.error("Use either --num-layers or --compare-depths")
         if 3 not in depths:
             parser.error("--compare-depths must include depth 3 as the within-architecture baseline")
+    landmarks = args.landmarks if args.landmarks is not None else config.get("model", {}).get("landmarks", 500)
+    if isinstance(landmarks, bool) or not isinstance(landmarks, int) or landmarks < 1:
+        parser.error("model.landmarks must be a positive integer")
+    if architecture in ("position_mlp", "bc_skip", "bc_skip_main", "bc_skip_bypass", "pgnn"):
+        overrides_used = (args.compare_depths is not None or args.compare_input_features or args.num_layers is not None
+                          or args.input_features is not None or args.dropout_p is not None
+                          or args.scale_extra_layers is not None or args.dropout_extra_layers is not None
+                          or (args.landmarks is not None and architecture == "pgnn"))
+        if overrides_used:
+            parser.error(f"{architecture} has a fixed architecture; depth/input/gate/dropout"
+                         + ("/landmark" if architecture == "pgnn" else "") + " overrides are unsupported")
+        input_features = ("landmark" if architecture in ("position_mlp", "bc_skip_bypass")
+                          else ("ones" if pgnn_input == "ones" else "global_local"))
+        feature_modes = [input_features]
+        num_layers = {"position_mlp": 0, "bc_skip": 3, "bc_skip_main": 3, "bc_skip_bypass": 0, "pgnn": 2}[architecture]
+        depths = [num_layers]
+        scale_extra_layers = dropout_extra_layers = False
+        dropout_p = {"position_mlp": 0.0, "bc_skip": .3, "bc_skip_main": .3, "bc_skip_bypass": 0.0, "pgnn": .5}[architecture]
     runtime_cfg = config.get("runtime", {})
     viz_cfg = config.get("visualization", {})
     n = args.n if args.n is not None else int(task_cfg.get("n", 5000))
@@ -387,6 +607,9 @@ def main():
     logger.info(f"🚀 Running on dataset: {dataset_name}")
     logger.info(f"📌 Config: n={n}, train_ratio={train_ratio}, seed={seed}")
     logger.info(f"🖥️ Device: {device}")
+    if architecture in ("position_mlp", "bc_skip", "bc_skip_main", "bc_skip_bypass", "pgnn") and not args.no_viz:
+        logger.info("Landmark/anchor architectures skip legacy GraphSAGE-labelled plots. "
+                    "Reconstructions and weights will be saved beside each training CSV.")
     
     # prepare data & construct network
     x, train_ind, D, n = prepare_data(n, dataset_name, train_ratio)
@@ -405,7 +628,14 @@ def main():
         "training": {"epochs": 100, "lr": 0.002, **training_cfg},
         "model": {"architecture": architecture, "input_features": input_features, "compared_input_features": feature_modes,
                   "num_layers": num_layers, "compared_depths": depths, "scale_extra_layers": scale_extra_layers,
-                  "dropout_p": dropout_p, "dropout_extra_layers": dropout_extra_layers},
+                  "dropout_p": dropout_p, "dropout_extra_layers": dropout_extra_layers,
+                  **({"landmarks": landmarks, "loss": "dG", "output_dim": 2,
+                      "disconnected_policy": "error"} if architecture in ("position_mlp", "bc_skip", "bc_skip_main", "bc_skip_bypass") else
+                     {"anchor_sampling": "official get_random_anchorset(c=1), once per graph and seed",
+                      "anchor_distance": "unweighted undirected shortest paths, weight 1/(1+hops)",
+                      "official_pgnn_commit": "74a7d3ed4af435d74dccc7bb8751d3f1789c5bce",
+                      "pgnn_input": pgnn_input,
+                      "loss": "dG", "output_dim": 2, "disconnected_policy": "error"} if architecture == "pgnn" else {})},
         "runtime": {**runtime_cfg, "seed": seed, "device": str(device)},
         "visualization": {**viz_cfg, "n_concurrency": n_concurrency, "enabled": not args.no_viz},
     }
@@ -417,7 +647,8 @@ def main():
     x_cpu = torch.as_tensor(x, dtype=torch.float32)
     metrics_path = os.path.join(run_dir, "metrics.csv")
     fields = ["dataset", "seed", "n", "graph", "architecture", "input_features", "in_channels", "num_layers", "scale_extra_layers", "num_scale_branches", "dropout_p", "dropout_extra_layers", "num_dropout_sites", "num_parameters", "train_seconds",
-              "epochs", "lr", "train_nodes", "test_nodes", "dG_all", "dG_train", "dG_test"]
+              "epochs", "lr", "train_nodes", "test_nodes", "dG_all", "dG_train", "dG_test",
+              "landmarks", "position_preprocessing_seconds", "anchor_sets", "anchor_preprocessing_seconds"]
     with open(metrics_path, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
@@ -440,13 +671,18 @@ def main():
                     history_path=os.path.join(mode_dir, f"training_{tag.lower()}.csv"),
                     num_layers=depth, run_stats=run_stats, scale_extra_layers=scale_extra_layers,
                     dropout_p=dropout_p, dropout_extra_layers=dropout_extra_layers,
-                    architecture=architecture, return_all_scales=True)
+                    architecture=architecture, return_all_scales=True, landmarks=landmarks,
+                    pgnn_input=pgnn_input)
                 rec_cpu = torch.as_tensor(aligned, dtype=torch.float32)
                 train_score = float(dG(x_cpu[train_ind], rec_cpu[train_ind])) if len(train_ind) else float("nan")
                 test_score = float(dG(x_cpu[test_mask], rec_cpu[test_mask])) if test_mask.any() else float("nan")
                 writer.writerow({
                     "dataset": dataset_name, "seed": seed, "n": n, "graph": tag,
-                    "architecture": architecture, "input_features": mode, "in_channels": GraphSAGE_SimpleScale.INPUT_DIMS[mode],
+                    "architecture": architecture, "input_features": mode,
+                    "in_channels": (min(n, landmarks) if architecture in ("position_mlp", "bc_skip_bypass") else
+                                    37 if architecture in ("bc_skip", "bc_skip_main") else
+                                    1 if architecture == "pgnn" and pgnn_input == "ones" else
+                                    5 if architecture == "pgnn" else GraphSAGE_SimpleScale.INPUT_DIMS[mode]),
                     "num_layers": depth, "scale_extra_layers": scale_extra_layers,
                     "dropout_p": dropout_p, "dropout_extra_layers": dropout_extra_layers, **run_stats,
                     "epochs": int(training_cfg.get("epochs", 100)), "lr": float(training_cfg.get("lr", 0.002)),
@@ -456,14 +692,14 @@ def main():
                 f.flush()
                 logger.info(f"{tag}/{mode}/depth{depth}: dG_all={score:.6f}, dG_train={train_score:.6f}, dG_test={test_score:.6f}")
                 viz_results[f"GraphSAGE_SimpleScale_{tag}"] = (aligned, score)
-                if not args.no_viz:
+                if not args.no_viz and architecture not in ("position_mlp", "bc_skip", "bc_skip_main", "bc_skip_bypass", "pgnn"):
                     scale_dir = os.path.join(mode_dir, "scale_analysis", tag.lower())
                     if architecture == "uniform":
                         visualize_uniform_scales(scales, scale_dir, logger)
                     else:
                         visualize_scale_distribution(scales[0], scales[1], scale_dir, logger)
 
-            if not args.no_viz:
+            if not args.no_viz and architecture not in ("position_mlp", "bc_skip", "bc_skip_main", "bc_skip_bypass", "pgnn"):
                 # Comparison workers get separate logs while training continues.
                 viz_log_file = os.path.join(mode_dir, "visualization.log") if args.compare_input_features or args.compare_depths is not None else log_file
                 spawn_detached_viz(viz_log_file, x, A_eball, viz_results, n, dataset_name, viz_cfg, mode_dir,

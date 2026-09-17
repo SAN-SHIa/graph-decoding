@@ -1,0 +1,25 @@
+# Official P-GNN with the official feature-free input treatment.
+# Same official 2-layer backbone, anchors and dG protocol as pgnn.yaml; the
+# only change is the first-layer input: a single all-ones column, exactly how
+# the reference implementation runs graphs without node attributes (the email
+# dataset default and the --rm_feature switch). Anchor distances are then the
+# only node-level signal, which is P-GNN's native position-aware setting.
+task:
+  dataset: moon
+  n: 5000
+  m: 500
+  train_ratio: 0.7
+graph:
+  knn_k_divisor: 10.0
+  eball_percentile: 5.0
+  eball_scaling_factor: 2.7
+  K: 900
+model:
+  architecture: pgnn
+  pgnn_input: ones
+training:
+  epochs: 100
+  lr: 0.002
+runtime:
+  seed: 0
+  device: auto

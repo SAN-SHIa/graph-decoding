@@ -1,0 +1,11 @@
+{
+  "commit": "74a7d3ed4af435d74dccc7bb8751d3f1789c5bce",
+  "sha256": {
+    "LICENSE": "dc2deb88f3d5c8217eee9c74bcad1175993908fcb501a83a9e25fc4c55ee2311",
+    "PROVENANCE.md": "c66aac41c75d0dfc70d0f0cd29c5ed355fd088313e98765a6f96fdca6114786a",
+    "main.py": "ce13bb3cab3d4e5772a14bc25d5b2c32eebfcdd1371b522d0379273d87ae50c0",
+    "model.py": "56461599f0dd15557c01b3c6fc842d22c2ffee9ffd3c0c6c9b66e93d4dd683c1",
+    "args.py": "5af2aed8bef38b9dfa587ff799f4feefe327f86d2fd9d956154465eb04d54bce",
+    "utils.py": "92a4ee46498530dfbda0f605743d90f9bc015e0e7be6a482d73574b3a83c083c"
+  }
+}

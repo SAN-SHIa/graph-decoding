@@ -1,0 +1,21 @@
+# Integration only. Dataset comparison runs require user confirmation.
+# Same geometry/graph settings as depth_dropout.yaml; fresh 2D dG training.
+task:
+  dataset: moon
+  n: 5000
+  m: 500
+  train_ratio: 0.7
+graph:
+  knn_k_divisor: 10.0
+  eball_percentile: 5.0
+  eball_scaling_factor: 2.7
+  K: 900
+model:
+  architecture: position_mlp
+  landmarks: 500
+training:
+  epochs: 100
+  lr: 0.002
+runtime:
+  seed: 0
+  device: auto

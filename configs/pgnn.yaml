@@ -1,0 +1,24 @@
+# Official P-GNN (You et al., ICML 2019) as a comparison architecture.
+# Verbatim official 2-layer backbone (commit 74a7d3e) with anchor-set message
+# passing; a Linear(anchor_sets, 2) head adapts the K-dim position output to
+# the pipeline's coordinate-supervised dG training. Anchor sets follow the
+# official get_random_anchorset(c=1) scheme, sampled once per graph and seed.
+# No landmarks apply: use the plain tolerant/runner entry with this config.
+task:
+  dataset: moon
+  n: 5000
+  m: 500
+  train_ratio: 0.7
+graph:
+  knn_k_divisor: 10.0
+  eball_percentile: 5.0
+  eball_scaling_factor: 2.7
+  K: 900
+model:
+  architecture: pgnn
+training:
+  epochs: 100
+  lr: 0.002
+runtime:
+  seed: 0
+  device: auto

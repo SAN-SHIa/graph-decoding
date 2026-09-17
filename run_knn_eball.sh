@@ -19,7 +19,7 @@ SUMMARY_ROOT="tools"
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
-        --seed|--config|--input-features|--num-layers|--dropout-p|--architecture)
+        --seed|--config|--input-features|--num-layers|--dropout-p|--architecture|--pgnn-input)
             if [[ $# -lt 2 || "$2" == --* ]]; then
                 echo "$1 requires a value" >&2
                 exit 1
@@ -29,8 +29,14 @@ while [[ $# -gt 0 ]]; do
                 --config) CONFIG="$2" ;;
                 --architecture)
                     case "$2" in
-                        legacy|uniform) EXTRA_ARGS+=("$1" "$2") ;;
+                        legacy|uniform|position_mlp|bc_skip|pgnn) EXTRA_ARGS+=("$1" "$2") ;;
                         *) echo "Unknown architecture: $2" >&2; exit 1 ;;
+                    esac
+                    ;;
+                --pgnn-input)
+                    case "$2" in
+                        structural|ones) EXTRA_ARGS+=("$1" "$2") ;;
+                        *) echo "Unknown pgnn input: $2" >&2; exit 1 ;;
                     esac
                     ;;
                 --dropout-p)

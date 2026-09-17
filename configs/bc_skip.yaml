@@ -1,0 +1,26 @@
+# Encoder port only: original coordinate-supervised dG, not edge/walk BCE.
+# Do not run dataset comparisons until the user confirms.
+task:
+  dataset: moon
+  n: 5000
+  m: 500
+  train_ratio: 0.7
+graph:
+  knn_k_divisor: 10.0
+  eball_percentile: 5.0
+  eball_scaling_factor: 2.7
+  K: 900
+model:
+  architecture: bc_skip
+  landmarks: 500
+  input_features: global_local
+  num_layers: 3
+  dropout_p: 0.3
+  scale_extra_layers: false
+  dropout_extra_layers: false
+training:
+  epochs: 100
+  lr: 0.002
+runtime:
+  seed: 0
+  device: auto

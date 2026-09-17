@@ -1,5 +1,85 @@
 # 真实网络上的无节点属性下游验证
 
+## BC＋位置直连精简实验（2026-09-16）
+
+六组：去结构缩放、线性位置直连、二者组合、组合再删中间图层、仅位置MLP、仅边重构。
+同500地标、8维输出、4数据集×3种子、固定100/200轮；新增144检查点，另24个原版引用。
+仅按验证集的预声明容差筛选精简版本，不按测试分数选组；所有对照完整报告。
+原版训练源码和旧输出不改写。详见[方案及选择规则](simplification/PLAN.md)。
+
+```bash
+.venv/bin/python -B downstream_task/simplification/test_simplification.py
+.venv/bin/python -B downstream_task/simplification/run_experiment.py --output downstream_task/outputs/simplification_20260916 --gpus 0 --detach
+# 仅在配置、源码不变时恢复；已有部分轨迹会从头重播并验证检查点：
+.venv/bin/python -B downstream_task/simplification/run_experiment.py --output downstream_task/outputs/simplification_20260916 --gpus 0 --resume --detach
+```
+
+输出目录中保存 `REPORT.md`、`summary.csv`、`selection.json`、`audit.json`；
+完成必须以 `completion.json` 中168/168、0失败、audit_passed=true为准。
+
+## P-GNN 新增对照（2026-09-15）
+
+对比固定的 `bc_skip_e200`，保留100轮检查点。直接使用ICML 2019 P-GNN官方架构，
+同时报告原生K维边目标、原生K维边＋游走目标、8维适配边＋游走目标；不是原论文任务的逐分数复现。
+4数据集×3种子×3条新增轨迹×2检查点=72项；另24项BC旧结果经重新核对后复用，旧结果不覆盖。
+原生K随图规模为121/121/196/144，不能将原生P-GNN误标为8维。
+
+- [固定协议、来源及适配边界](pgnn_comparison/PLAN.md)
+- [训练与官方架构适配](pgnn_comparison/core.py)、[持久运行入口](pgnn_comparison/run_experiment.py)
+- [正式运行目录](outputs/pgnn_comparison_20260915/)
+
+```bash
+.venv/bin/python -B downstream_task/pgnn_comparison/test_pgnn.py
+.venv/bin/python -B downstream_task/pgnn_comparison/run_experiment.py --output downstream_task/outputs/pgnn_comparison_20260915 --gpus 0 --detach
+# 相同代码、参数下恢复；部分轨迹从头重播并校验已有检查点：
+.venv/bin/python -B downstream_task/pgnn_comparison/run_experiment.py --output downstream_task/outputs/pgnn_comparison_20260915 --gpus 0 --resume --detach
+# 运行中也可生成当前部分结果表：
+.venv/bin/python -B downstream_task/pgnn_comparison/report_results.py downstream_task/outputs/pgnn_comparison_20260915
+```
+
+完成标志为 `completion.json` 中96/96、failure_count=0、audit_passed=true，不能只凭启动日志认定完成。
+
+## B+C 第二轮优化（2026-09-15）
+
+位置直连、地标距离向量重构、方差/去相关约束及位置直连+重构组合，另设无缩放和MLP对照。
+7条学习轨迹各训练200轮，固定保存100/200轮；4数据集×3种子共168个学习检查点，另有12个ICML参照。
+主比较使用同200轮的原BC，避免把训练预算增加当作结构创新。详见 [BC_OPTIMIZATION_PLAN.md](BC_OPTIMIZATION_PLAN.md)。
+
+已完成180/180，失败0；[结果与审计](BC_OPTIMIZATION_RESULTS.md)。验证集选出的`bc_skip_e200`在Cora/PubMed/Photo各3/3次超过ICML，CiteSeer仍落后；相同100轮和200轮下均12/12次优于原BC。
+
+```bash
+.venv/bin/python -B downstream_task/test_bc_optimization.py
+.venv/bin/python -B downstream_task/run_bc_optimization.py --output downstream_task/outputs/bc_round2_20260915 --detach
+# 保持相同代码与设置续跑；部分轨迹从头确定性重播并验证已存在检查点：
+.venv/bin/python -B downstream_task/run_bc_optimization.py --output downstream_task/outputs/bc_round2_20260915 --resume --detach
+```
+
+日志、源码快照、配置、100/200轮模型和表示均保存；最终报告包含全部组别、验证集候选排序及配对差值。
+距离重构的目标只是当前输入中的图最短路向量，不涉及被排除的D方案或ICML嵌入。
+
+## A/B/C 改进实验（2026-09-15）
+
+已批准的 A（稳定缩放残差）、B（地标位置）、C（多跳目标）、B+C 及三个位置对照，
+使用独立入口；具体组别、预算和判定规则见 [IMPROVEMENT_PLAN.md](IMPROVEMENT_PLAN.md)。
+所有输出均为8维；D不参与。同期包含五个历史方法参照，四数据集三种子共144项。
+
+本轮已完成144/144、失败0，见 [IMPROVEMENT_RESULTS.md](IMPROVEMENT_RESULTS.md)。
+B+C 在全部12个数据集—种子组合上优于旧 Ours 和 uniform3；仅在 PubMed 上测试均值略高于 ICML（+0.33个百分点），尚不能宣称稳定超越。
+本轮在训练前指定标准化、验证集选C的LR为主指标；下文历史实验的“主表/补充表”称谓不改变本轮判据。
+
+```bash
+.venv/bin/python -B downstream_task/test_improvements.py
+.venv/bin/python -B downstream_task/run_improvements.py --output downstream_task/outputs/abc_round1_20260915 --detach
+# 如已完成项存在，保持相同代码和设置续跑：
+.venv/bin/python -B downstream_task/run_improvements.py --output downstream_task/outputs/abc_round1_20260915 --resume --detach
+```
+
+默认每张A100一个进程，GPU编号0/1/2/3；可用 `--gpus` 指定设备。
+`--detach` 启动独立进程，持久日志为 `run.log`，进程信息为 `launch.json`；
+进度由每项JSON产物核查，最终 `completion.json` / `failures.json` / `REPORT.md` 指示完成情况。
+联合目标的每轮正对数量与边重构参照相同，一半分配给边、一半给游走。
+第一轮配置固定，不依据测试分数修改；当前报告中的数据集胜负只代表固定划分三次运行。
+
 所有新增代码、数据、作者参考实现和运行输出均位于本目录；不修改现有 `src/`、`gnnrecover/` 等代码。
 
 ## 与 ICML 2023 对齐的部分
