@@ -29,7 +29,7 @@ while [[ $# -gt 0 ]]; do
                 --config) CONFIG="$2" ;;
                 --architecture)
                     case "$2" in
-                        legacy|uniform|position_mlp|bc_skip|pgnn) EXTRA_ARGS+=("$1" "$2") ;;
+                        legacy|uniform|position_mlp|bc_skip|pgnn|gat|gin|proposed) EXTRA_ARGS+=("$1" "$2") ;;
                         *) echo "Unknown architecture: $2" >&2; exit 1 ;;
                     esac
                     ;;

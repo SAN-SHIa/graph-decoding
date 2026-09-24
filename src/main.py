@@ -20,6 +20,7 @@ from torch_geometric.data import Data
 from utils.model import GraphSAGE_SimpleScale, GraphSAGE_UniformScale, PositionMLP, BCSkip, moon, stationary, dG, seed_everything
 from utils.position import landmark_features
 from utils.pgnn import anchor_features, PGNNEncoder
+from utils.recovery import run_recovery_training
 from utils.logging import setup_logger, make_run_dir
 from utils.datasets import get_dataset_by_name
 from utils.visualization import visualize_scale_distribution, visualize_uniform_scales, spawn_detached_viz
@@ -389,6 +390,14 @@ def run_pgnn_training(n, x, train_ind, edge_index, tag, training_cfg, seed, devi
 def run_training(n, x, train_ind, edge_index, density, A, tag, training_cfg, graph_cfg, seed, device="auto", input_features="global", history_path=None, num_layers=3, run_stats=None, scale_extra_layers=True, dropout_p=0.3, dropout_extra_layers=False, architecture="legacy", return_all_scales=False, landmarks=500, pgnn_input="structural"):
     """Run GraphSAGE training and return aligned reconstruction and score."""
 
+    if architecture in ("gat", "gin", "proposed"):
+        fields = None
+        if architecture != "proposed":
+            base = torch.tensor([int(calculate_average_degree(A)), n], dtype=torch.float32).repeat(n, 1)
+            fields = torch.cat((base, density.detach().cpu()), dim=1)
+        return run_recovery_training(n, x, train_ind, edge_index, A, tag, training_cfg,
+                                     seed, resolve_device(device), architecture, landmarks,
+                                     history_path, run_stats, return_all_scales, input_fields=fields)
     if architecture in ("position_mlp", "bc_skip", "bc_skip_main", "bc_skip_bypass"):
         return run_position_training(n, x, train_ind, edge_index, tag, training_cfg, seed,
                                      device, landmarks, history_path, run_stats, return_all_scales,
@@ -500,7 +509,7 @@ def main():
     parser.add_argument("--compare-input-features", action="store_true",
                         help="Train all three input variants on the same graphs and training split")
     parser.add_argument("--landmarks", type=int, default=None, help="Number of graph-hop landmarks for position_mlp/bc_skip (default 500)")
-    parser.add_argument("--architecture", choices=["legacy", "uniform", "position_mlp", "bc_skip", "bc_skip_main", "bc_skip_bypass", "pgnn"], default=None,
+    parser.add_argument("--architecture", choices=["legacy", "uniform", "position_mlp", "bc_skip", "bc_skip_main", "bc_skip_bypass", "pgnn", "gat", "gin", "proposed"], default=None,
                         help="uniform: L complete graph/scale/dropout blocks and a shared MLP head; pgnn: official ICML 2019 P-GNN backbone; "
                              "bc_skip_main/bc_skip_bypass: BCSkip ablations keeping only the GraphSAGE trunk / the position-skip path; legacy: previous architecture")
     parser.add_argument("--pgnn-input", choices=["structural", "ones"], default=None,
@@ -534,7 +543,7 @@ def main():
     if args.epochs is not None:
         training_cfg["epochs"] = args.epochs
     architecture = args.architecture or config.get("model", {}).get("architecture", "legacy")
-    if architecture not in ("legacy", "uniform", "position_mlp", "bc_skip", "bc_skip_main", "bc_skip_bypass", "pgnn"):
+    if architecture not in ("legacy", "uniform", "position_mlp", "bc_skip", "bc_skip_main", "bc_skip_bypass", "pgnn", "gat", "gin", "proposed"):
         parser.error(f"Unknown model.architecture: {architecture!r}")
     input_features = args.input_features or config.get("model", {}).get("input_features", "global")
     if input_features not in GraphSAGE_SimpleScale.INPUT_DIMS and not (architecture in ("position_mlp", "bc_skip_bypass") and input_features == "landmark"):
@@ -572,7 +581,7 @@ def main():
     landmarks = args.landmarks if args.landmarks is not None else config.get("model", {}).get("landmarks", 500)
     if isinstance(landmarks, bool) or not isinstance(landmarks, int) or landmarks < 1:
         parser.error("model.landmarks must be a positive integer")
-    if architecture in ("position_mlp", "bc_skip", "bc_skip_main", "bc_skip_bypass", "pgnn"):
+    if architecture in ("position_mlp", "bc_skip", "bc_skip_main", "bc_skip_bypass", "pgnn", "gat", "gin", "proposed"):
         overrides_used = (args.compare_depths is not None or args.compare_input_features or args.num_layers is not None
                           or args.input_features is not None or args.dropout_p is not None
                           or args.scale_extra_layers is not None or args.dropout_extra_layers is not None
@@ -582,11 +591,13 @@ def main():
                          + ("/landmark" if architecture == "pgnn" else "") + " overrides are unsupported")
         input_features = ("landmark" if architecture in ("position_mlp", "bc_skip_bypass")
                           else ("ones" if pgnn_input == "ones" else "global_local"))
+        if architecture in ("gat", "gin", "proposed"):
+            input_features = "scalar_n" if architecture == "proposed" else "global_local"
         feature_modes = [input_features]
-        num_layers = {"position_mlp": 0, "bc_skip": 3, "bc_skip_main": 3, "bc_skip_bypass": 0, "pgnn": 2}[architecture]
+        num_layers = {"position_mlp": 0, "bc_skip": 3, "bc_skip_main": 3, "bc_skip_bypass": 0, "pgnn": 2, "gat": 3, "gin": 3, "proposed": 0}[architecture]
         depths = [num_layers]
         scale_extra_layers = dropout_extra_layers = False
-        dropout_p = {"position_mlp": 0.0, "bc_skip": .3, "bc_skip_main": .3, "bc_skip_bypass": 0.0, "pgnn": .5}[architecture]
+        dropout_p = {"position_mlp": 0.0, "bc_skip": .3, "bc_skip_main": .3, "bc_skip_bypass": 0.0, "pgnn": .5, "gat": .5, "gin": .5, "proposed": 0.0}[architecture]
     runtime_cfg = config.get("runtime", {})
     viz_cfg = config.get("visualization", {})
     n = args.n if args.n is not None else int(task_cfg.get("n", 5000))
@@ -607,8 +618,8 @@ def main():
     logger.info(f"🚀 Running on dataset: {dataset_name}")
     logger.info(f"📌 Config: n={n}, train_ratio={train_ratio}, seed={seed}")
     logger.info(f"🖥️ Device: {device}")
-    if architecture in ("position_mlp", "bc_skip", "bc_skip_main", "bc_skip_bypass", "pgnn") and not args.no_viz:
-        logger.info("Landmark/anchor architectures skip legacy GraphSAGE-labelled plots. "
+    if architecture in ("position_mlp", "bc_skip", "bc_skip_main", "bc_skip_bypass", "pgnn", "gat", "gin", "proposed") and not args.no_viz:
+        logger.info("This architecture skips legacy GraphSAGE-labelled plots. "
                     "Reconstructions and weights will be saved beside each training CSV.")
     
     # prepare data & construct network
@@ -635,7 +646,10 @@ def main():
                       "anchor_distance": "unweighted undirected shortest paths, weight 1/(1+hops)",
                       "official_pgnn_commit": "74a7d3ed4af435d74dccc7bb8751d3f1789c5bce",
                       "pgnn_input": pgnn_input,
-                      "loss": "dG", "output_dim": 2, "disconnected_policy": "error"} if architecture == "pgnn" else {})},
+                      "loss": "dG", "output_dim": 2, "disconnected_policy": "error"} if architecture == "pgnn" else
+                     {"landmarks": landmarks, "loss": "dG", "output_dim": 2,
+                      "evaluation": "final updated weights, dropout disabled, last sampled input"}
+                     if architecture in ("gat", "gin", "proposed") else {})},
         "runtime": {**runtime_cfg, "seed": seed, "device": str(device)},
         "visualization": {**viz_cfg, "n_concurrency": n_concurrency, "enabled": not args.no_viz},
     }
@@ -648,7 +662,7 @@ def main():
     metrics_path = os.path.join(run_dir, "metrics.csv")
     fields = ["dataset", "seed", "n", "graph", "architecture", "input_features", "in_channels", "num_layers", "scale_extra_layers", "num_scale_branches", "dropout_p", "dropout_extra_layers", "num_dropout_sites", "num_parameters", "train_seconds",
               "epochs", "lr", "train_nodes", "test_nodes", "dG_all", "dG_train", "dG_test",
-              "landmarks", "position_preprocessing_seconds", "anchor_sets", "anchor_preprocessing_seconds"]
+              "landmarks", "position_preprocessing_seconds", "anchor_sets", "anchor_preprocessing_seconds", "recovery_preprocessing_seconds"]
     with open(metrics_path, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
@@ -679,7 +693,9 @@ def main():
                 writer.writerow({
                     "dataset": dataset_name, "seed": seed, "n": n, "graph": tag,
                     "architecture": architecture, "input_features": mode,
-                    "in_channels": (min(n, landmarks) if architecture in ("position_mlp", "bc_skip_bypass") else
+                    "in_channels": (1 if architecture == "proposed" else
+                                    5 if architecture in ("gat", "gin") else
+                                    min(n, landmarks) if architecture in ("position_mlp", "bc_skip_bypass") else
                                     37 if architecture in ("bc_skip", "bc_skip_main") else
                                     1 if architecture == "pgnn" and pgnn_input == "ones" else
                                     5 if architecture == "pgnn" else GraphSAGE_SimpleScale.INPUT_DIMS[mode]),
@@ -692,14 +708,14 @@ def main():
                 f.flush()
                 logger.info(f"{tag}/{mode}/depth{depth}: dG_all={score:.6f}, dG_train={train_score:.6f}, dG_test={test_score:.6f}")
                 viz_results[f"GraphSAGE_SimpleScale_{tag}"] = (aligned, score)
-                if not args.no_viz and architecture not in ("position_mlp", "bc_skip", "bc_skip_main", "bc_skip_bypass", "pgnn"):
+                if not args.no_viz and architecture not in ("position_mlp", "bc_skip", "bc_skip_main", "bc_skip_bypass", "pgnn", "gat", "gin", "proposed"):
                     scale_dir = os.path.join(mode_dir, "scale_analysis", tag.lower())
                     if architecture == "uniform":
                         visualize_uniform_scales(scales, scale_dir, logger)
                     else:
                         visualize_scale_distribution(scales[0], scales[1], scale_dir, logger)
 
-            if not args.no_viz and architecture not in ("position_mlp", "bc_skip", "bc_skip_main", "bc_skip_bypass", "pgnn"):
+            if not args.no_viz and architecture not in ("position_mlp", "bc_skip", "bc_skip_main", "bc_skip_bypass", "pgnn", "gat", "gin", "proposed"):
                 # Comparison workers get separate logs while training continues.
                 viz_log_file = os.path.join(mode_dir, "visualization.log") if args.compare_input_features or args.compare_depths is not None else log_file
                 spawn_detached_viz(viz_log_file, x, A_eball, viz_results, n, dataset_name, viz_cfg, mode_dir,

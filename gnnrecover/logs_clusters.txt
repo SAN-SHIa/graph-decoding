@@ -1,0 +1,22 @@
+2026-09-17 22:30:05,262 - ===================================
+Running dataset: clusters
+Seed: 0
+===================================
+2026-09-17 22:31:28,968 - GAT Loss: 27.3713
+2026-09-17 22:33:10,819 - Proposed Loss: 37.1435
+2026-09-17 22:33:33,680 - GIN Loss: 29.3512
+2026-09-17 22:33:33,680 - Results saved to results.csv
+2026-09-17 22:44:38,956 - findfont: Generic family 'serif' not found because none of the following families were found: Times New Roman
+2026-09-17 22:44:38,960 - findfont: Generic family 'serif' not found because none of the following families were found: Times New Roman
+2026-09-17 22:44:38,960 - findfont: Generic family 'serif' not found because none of the following families were found: Times New Roman
+2026-09-17 22:48:57,012 - findfont: Generic family 'serif' not found because none of the following families were found: Times New Roman
+2026-09-17 22:48:57,013 - findfont: Generic family 'serif' not found because none of the following families were found: Times New Roman
+2026-09-17 22:48:57,088 - findfont: Font family ['serif'] not found. Falling back to DejaVu Sans.
+2026-09-17 22:48:57,088 - findfont: Generic family 'serif' not found because none of the following families were found: Times New Roman
+2026-09-17 22:48:57,174 - findfont: Font family ['serif'] not found. Falling back to DejaVu Sans.
+2026-09-17 22:48:57,174 - findfont: Generic family 'serif' not found because none of the following families were found: Times New Roman
+2026-09-17 22:49:14,332 - findfont: Generic family 'serif' not found because none of the following families were found: Times New Roman
+2026-09-17 22:49:14,333 - findfont: Generic family 'serif' not found because none of the following families were found: Times New Roman
+2026-09-17 22:49:14,333 - findfont: Generic family 'serif' not found because none of the following families were found: Times New Roman
+2026-09-17 22:54:10,160 - findfont: Generic family 'serif' not found because none of the following families were found: Times New Roman
+2026-09-17 22:54:10,161 - findfont: Generic family 'serif' not found because none of the following families were found: Times New Roman

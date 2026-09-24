@@ -413,3 +413,91 @@ training uses the snapshot. With a fixed seed, common uniform block prefixes
 depths. Dropout draws grow with depth; GPU training need not be bitwise identical.
 Old-versus-uniform differences also include backbone/head changes and cannot
 be attributed solely to dropout or scaling.
+
+### GAT / Proposed / GIN versus uniform / bc_skip (100 steps)
+
+The `gnnrecover` baselines are available in `src/utils/recovery.py` and through
+`src/main.py --config configs/{gat,gin,proposed}.yaml`. The current protocol
+`structural5_lr002_v2` uses Adam lr=0.002 and 100 epochs/iterations for **all five
+methods**, and fixed 5D global+structural inputs for GAT/GIN, exactly matching
+uniform's tensor: integer-truncated undirected average degree, node count,
+standardized spectral score, degree and clustering coefficient. There are no
+random node identifiers or per-epoch input resampling. GAT/GIN retain their
+three-layer hidden architectures, initialization and Dropout(0.5). BCSkip retains
+its additional landmark branch; Proposed retains the ICML2023 author method as
+implemented in `gnnrecover`, with 500 resampled landmarks and the scalar scale
+network. Input identity does not imply identical architectures or dropout.
+
+Proposed retains the original centering `H = I - 11'/n`, eigenvalue scaling
+(without square roots), nearest-landmark extension, and finite-max replacement
+of unreachable distances. It samples fresh landmarks at each iteration.
+
+For KNN, Proposed uses K in the original scale formula; for E-ball it uses each
+node's outgoing degree, following `gnnrecover.reconstruct_full`. GAT/GIN use the same integer-truncated undirected mean degree as uniform. Proposed caches the
+fixed stationary score and directed all-pairs weighted shortest paths on CPU;
+landmark matrix operations, eigendecomposition and scale-network optimization
+run on the selected GPU. Thus it is not an exclusively GPU preprocessing pipeline.
+The evaluation uses updated final weights with dropout disabled and the last
+sampled landmarks (Proposed) or fixed structural fields (GAT/GIN), unlike the historical script's last training
+forward pass. Historical `gnnrecover/results.csv` scores are not directly paired
+with these experiments: the graphs, final evaluation and RNG resets differ.
+
+```bash
+# Single baseline; same src graph construction, split and dG metrics.
+CUDA_VISIBLE_DEVICES=1 .venv/bin/python src/main.py --config configs/gat.yaml --device cuda --no-viz
+
+# Full paired comparison: 11 datasets x 5 seeds x 2 graphs x 5 methods = 550 fits.
+.venv/bin/python tools/run_recovery_comparison.py --gpu 1
+
+# Optional one-seed or one-dataset subset, still at the full 100-step budget.
+.venv/bin/python tools/run_recovery_comparison.py --gpu 1 --seeds 0 --datasets moon
+
+# Refresh partial or completed results while the batch runs.
+.venv/bin/python tools/run_recovery_comparison.py --output outputs/YOUR_BATCH --summarize-only
+```
+
+`src/compare_recovery.py` constructs targets, the 70% train split, and each graph
+only once for all five methods. Requested n=5000, dataset-specific K and E-ball
+settings follow `run_knn_eball.sh`; actual grid/adult sizes follow the loaders.
+Both controls are rerun at the shared learning rate 0.002 and 100 epochs.
+The earlier `recovery_comparison_20260918_163642` batch used random identifiers
+and lr=0.001 for GAT/GIN/Proposed; its frozen source and results are preserved.
+Resume rejects a different protocol, dataset list or seed list. Only training-node
+coordinates enter the loss; all/train/test dG use independent orthogonal alignment.
+
+The batch freezes the executable source and writes `batch_protocol.json`,
+`batch_status.txt`, and per-dataset/seed `protocol.json`, `metrics.csv`, shared
+inputs, training histories and aligned reconstructions. The three imported
+baselines also save final checkpoints, sampled inputs and evaluation metadata.
+`all_metrics.csv`, `summary.csv`, `paired_deltas.csv` (method minus each control)
+and `comparison.md` are refreshed after each dataset/seed completes. Negative
+deltas favor the imported method. Summary validation checks matching target,
+split and graph hashes. Partial results explicitly include completed seed counts.
+
+Disconnected graphs are retained. If `bc_skip` rejects a graph (notably the
+`clusters` dataset), the paired runner records that method/graph in
+`unsupported.json` / `unsupported.csv` and continues the other methods. Such
+cells are marked unsupported, never assigned a score. Final status is
+`complete_with_unsupported` when applicable; completion validates successful
+plus explicitly unsupported fits. Unexpected training failures still stop the
+batch with a failure status. To continue a stopped batch while preserving
+completed dataset/seed cases, use `--output outputs/YOUR_BATCH --resume`.
+A resume freezes a new source revision and archives incomplete attempts.
+
+### Five-method reconstruction figures
+
+```bash
+.venv/bin/python tools/visualize_recovery_comparison.py \
+  outputs/recovery_structural5_lr002_20260920_174242 --seed 0
+```
+
+This follows `tools/visualize_bc_skip_reconstruction.py` styling and reads saved
+coordinates directly, without regenerating targets or retraining. Each dataset
+has E-ball/KNN rows and GT/Uniform/BCSkip/GAT/Proposed/GIN columns. Both PNG and
+PDF are exported, with one overview per graph and view mode. `shared` uses the
+same GT-derived limits and central 97% GT-node subset across methods, reporting
+points outside the view. `full` shows all nodes with independent equal-aspect
+limits and extent labels, so large errors and collapsed shapes remain visible.
+All/test dG values are recomputed and verified against the selected seed's logs;
+they never use cropped points or across-seed averages. The HTML index, figures
+and verification CSV are under `<batch>/reconstruction_comparison/seed0/`.

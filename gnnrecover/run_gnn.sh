@@ -6,6 +6,7 @@ set -e
 # Change to the script's directory
 cd "$(dirname "$0")"
 
+PY="${PYTHON:-$(dirname "$0")/../.venv/bin/python}"
 SEED=0
 
 while [[ $# -gt 0 ]]; do
@@ -46,7 +47,7 @@ for dataset in "${DATASETS[@]}"
 do
     echo ""
     echo ">>> Running dataset: $dataset <<<"
-    python main_all_dataset_gnn.py --dataset "$dataset" --seed "$SEED"
+    "$PY" main_all_dataset_gnn.py --dataset "$dataset" --seed "$SEED"
 done
 
 echo ""
