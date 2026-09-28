@@ -3,6 +3,8 @@
 __MACOSX
 
 .vscode/
+.claude/
+.zcode/
 __pycache__/
 
 venv/
