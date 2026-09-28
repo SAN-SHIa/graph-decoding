@@ -9,8 +9,8 @@ import torch.nn.functional as F
 from torch_geometric.data import Data
 from torch_geometric.nn import SAGEConv
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
-from utils.model import GraphSAGE_SimpleScale
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from geoand.models import GraphSAGE_SimpleScale
 
 
 class DropoutTests(unittest.TestCase):
@@ -26,7 +26,7 @@ class DropoutTests(unittest.TestCase):
                 model = GraphSAGE_SimpleScale('global_local', depth, dropout_extra_layers=True)
                 self.assertEqual(sum(isinstance(m, SAGEConv) for m in model.modules()), depth)
                 self.assertEqual(model.num_dropout_sites, max(2, depth - 1))
-                with patch('utils.model.F.dropout', wraps=F.dropout) as dropout:
+                with patch('geoand.models.F.dropout', wraps=F.dropout) as dropout:
                     prediction = model(self.data)
                 self.assertEqual(dropout.call_count, max(2, depth - 1))
                 for call in dropout.call_args_list:

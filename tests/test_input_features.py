@@ -10,9 +10,9 @@ from scipy.sparse import csr_matrix
 import torch
 from torch_geometric.data import Data
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
-import main
-from utils.model import GraphSAGE_SimpleScale
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import geoand.main as main
+from geoand.models import GraphSAGE_SimpleScale
 
 
 class InputFeatureTests(unittest.TestCase):

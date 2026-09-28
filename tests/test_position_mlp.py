@@ -13,10 +13,10 @@ from torch_geometric.data import Data
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import shortest_path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-import main
-from utils.model import PositionMLP, dG
-from utils.position import landmark_features
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import geoand.main as main
+from geoand.models import PositionMLP, dG
+from geoand.position import landmark_features
 
 
 class PositionTests(unittest.TestCase):

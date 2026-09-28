@@ -14,7 +14,8 @@ DEPTHS=()
 DRY_RUN=false
 REFERENCE_DIR=""
 EXTRA_ARGS=()
-TRAIN_ENTRYPOINT="src/main.py"
+TRAIN_ENTRYPOINT="geoand.main"
+TRAIN_ENV=()
 SUMMARY_ROOT="tools"
 
 while [[ $# -gt 0 ]]; do
@@ -138,15 +139,15 @@ if ! $DRY_RUN; then
     BATCH_NAME="knn_eball"
     if $COMPARE; then BATCH_NAME="input_ablation"; fi
     if [[ ${#DEPTHS[@]} -gt 0 ]]; then BATCH_NAME="depth_ablation"; fi
-    GRAPH_DECODING_EXPERIMENT_DIR="$(PYTHONPATH="src${PYTHONPATH:+:$PYTHONPATH}" "$PY" -c \
-        'import sys; from utils.logging import create_experiment_dir; print(create_experiment_dir(fallback_name=sys.argv[1]))' "$BATCH_NAME")"
+    GRAPH_DECODING_EXPERIMENT_DIR="$(PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}" "$PY" -c \
+        'import sys; from geoand.logging import create_experiment_dir; print(create_experiment_dir(fallback_name=sys.argv[1]))' "$BATCH_NAME")"
     export GRAPH_DECODING_EXPERIMENT_DIR
     echo ">>> Experiment output: $GRAPH_DECODING_EXPERIMENT_DIR"
     # Freeze the supplied configuration for every dataset and seed in this batch.
     cp "$CONFIG" "$GRAPH_DECODING_EXPERIMENT_DIR/batch_config.yaml"
     CONFIG="$GRAPH_DECODING_EXPERIMENT_DIR/batch_config.yaml"
     "$PY" tools/snapshot_experiment.py "$PWD" "$GRAPH_DECODING_EXPERIMENT_DIR"
-    TRAIN_ENTRYPOINT="$GRAPH_DECODING_EXPERIMENT_DIR/source_snapshot/src/main.py"
+    TRAIN_ENV=("env" "PYTHONPATH=$GRAPH_DECODING_EXPERIMENT_DIR/source_snapshot${PYTHONPATH:+:$PYTHONPATH}")
     SUMMARY_ROOT="$GRAPH_DECODING_EXPERIMENT_DIR/source_snapshot/tools"
     printf '%s\n' running > "$GRAPH_DECODING_EXPERIMENT_DIR/batch_status.txt"
     trap 'batch_exit=$?; if (( batch_exit != 0 )); then printf "failed (exit %s)\n" "$batch_exit" > "$GRAPH_DECODING_EXPERIMENT_DIR/batch_status.txt"; fi' EXIT
@@ -157,7 +158,7 @@ for SEED in "${SEED_VALUES[@]}"; do
     for pair in "${DATASETS[@]}"; do
         ds="${pair%%:*}"
         K="${pair##*:}"
-        command=("$PY" "$TRAIN_ENTRYPOINT" --config "$CONFIG" --dataset "$ds" --K "$K" --seed "$SEED" --device cuda "${EXTRA_ARGS[@]}")
+        command=("${TRAIN_ENV[@]}" "$PY" -m "$TRAIN_ENTRYPOINT" --config "$CONFIG" --dataset "$ds" --K "$K" --seed "$SEED" --device cuda "${EXTRA_ARGS[@]}")
         if $DRY_RUN; then
             printf '%q ' "${command[@]}"
             printf '\n'

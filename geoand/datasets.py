@@ -89,7 +89,7 @@ def generate_adult(n=5000):
     """Adult 数据集"""
     x = []
     # adult.data 和 datasets.py 的相对路径关系
-    data_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'adult.data')
+    data_path = os.path.join(os.path.dirname(__file__), 'data', 'adult.data')
     with open(data_path) as f:
         reader = csv.reader(f)
         for r in reader:

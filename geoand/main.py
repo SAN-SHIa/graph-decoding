@@ -17,13 +17,13 @@ import torch
 import torch.optim as optim
 from torch_geometric.data import Data
 
-from utils.model import GraphSAGE_SimpleScale, GraphSAGE_UniformScale, PositionMLP, BCSkip, moon, stationary, dG, seed_everything
-from utils.position import landmark_features
-from utils.pgnn import anchor_features, PGNNEncoder
-from utils.recovery import run_recovery_training
-from utils.logging import setup_logger, make_run_dir
-from utils.datasets import get_dataset_by_name
-from utils.visualization import visualize_scale_distribution, visualize_uniform_scales, spawn_detached_viz
+from geoand.models import GraphSAGE_SimpleScale, GraphSAGE_UniformScale, PositionMLP, BCSkip, moon, stationary, dG, seed_everything
+from geoand.position import landmark_features
+from geoand.pgnn import anchor_features, PGNNEncoder
+from geoand.recovery import run_recovery_training
+from geoand.logging import setup_logger, make_run_dir
+from geoand.datasets import get_dataset_by_name
+from geoand.visualization import visualize_scale_distribution, visualize_uniform_scales, spawn_detached_viz
 import tqdm
 
 logger = None
@@ -277,7 +277,7 @@ def run_position_training(n, x, train_ind, edge_index, tag, training_cfg, seed, 
             writer.writerows(history)
         path.with_suffix(".json").write_text(json.dumps({**metadata, "architecture": architecture,
                                                        "loss": "dG", "output_dim": 2,
-                                                       "structural_preprocessing": "src/main.py graph feature pipeline" if architecture in ("bc_skip", "bc_skip_main") else None,
+                                                       "structural_preprocessing": "geoand/main.py graph feature pipeline" if architecture in ("bc_skip", "bc_skip_main") else None,
                                                        "message_edges": "original edge_index unchanged" if architecture in ("bc_skip", "bc_skip_main") else None}, indent=2), encoding="utf-8")
         torch.save({"model_state_dict": {k: v.detach().cpu() for k, v in net.state_dict().items()},
                     "architecture": architecture, "landmarks": positions.shape[1], "output_dim": 2, "seed": seed}, path.with_suffix(".pt"))

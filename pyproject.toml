@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "geoand"
+version = "1.0.0"
+description = "GeoAnD: geometry recovery from graph structure and downstream node-classification utility"
+requires-python = ">=3.12"
+dependencies = [
+    "torch==2.8.0",
+    "torch-geometric==2.6.1",
+    "numpy==2.3.3",
+    "scipy==1.16.2",
+    "scikit-learn==1.7.2",
+    "networkx==3.5",
+    "pandas==2.3.3",
+    "matplotlib==3.10.7",
+    "PyYAML==6.0.3",
+    "tqdm==4.67.1",
+    "requests==2.32.5",
+]
+
+[project.optional-dependencies]
+dev = []
+
+[tool.setuptools]
+packages = ["geoand"]
+
+[tool.setuptools.package-data]
+geoand = ["data/*.data"]

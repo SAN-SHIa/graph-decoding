@@ -16,9 +16,9 @@ from scipy.sparse import csr_matrix
 import networkx as nx
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
-import main
-from utils.pgnn import anchor_features, official_anchor_sets, PGNNEncoder, COMMIT
+sys.path.insert(0, str(ROOT))
+import geoand.main as main
+from geoand.pgnn import anchor_features, official_anchor_sets, PGNNEncoder, COMMIT
 
 
 def official_module(name):

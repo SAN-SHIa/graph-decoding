@@ -14,7 +14,7 @@ def snapshot(project, experiment):
     destination = experiment / 'source_snapshot'
     destination.mkdir(exist_ok=False)
     files = [project/'README.md', project/'run_knn_eball.sh']
-    for folder, pattern in [('src','*.py'),('src','*.data'),('tools','*.py'),
+    for folder, pattern in [('geoand','*.py'),('geoand','*.data'),('tools','*.py'),
                             ('tests','*.py'),('configs','*.yaml'),('docs','*.md')]:
         files.extend((project/folder).rglob(pattern))
     hashes = {}

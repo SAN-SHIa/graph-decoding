@@ -19,7 +19,7 @@ import torch.nn.functional as F
 from torch_geometric.nn import GINConv, GATConv
 from torch_geometric.data import Data
 from tqdm import trange
-from .model import stationary, dG, seed_everything
+from .models import stationary, dG, seed_everything
 
 class Net(nn.Module):
     def __init__(self):

@@ -7,8 +7,8 @@ import torch
 from torch_geometric.data import Data
 from torch_geometric.nn import SAGEConv
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
-from utils.model import GraphSAGE_SimpleScale
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from geoand.models import GraphSAGE_SimpleScale
 
 
 class DepthTests(unittest.TestCase):

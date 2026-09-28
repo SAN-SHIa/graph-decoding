@@ -26,7 +26,7 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-# Array of all dataset names supported by GraphDecoding/src/utils/datasets.py
+# Array of all dataset names supported by geoand/datasets.py
 DATASETS=(
     "moon"
     "circles"

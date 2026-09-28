@@ -11,9 +11,9 @@ from scipy.sparse import csr_matrix
 from torch_geometric.data import Data
 from torch_geometric.nn import SAGEConv
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
-import main
-from utils.model import GraphSAGE_UniformScale
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import geoand.main as main
+from geoand.models import GraphSAGE_UniformScale
 
 
 class UniformTests(unittest.TestCase):

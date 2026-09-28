@@ -31,14 +31,14 @@ DATASETS=(
     "adult:558"
 )
 
-GRAPH_DECODING_EXPERIMENT_DIR="$(PYTHONPATH="src${PYTHONPATH:+:$PYTHONPATH}" "$PY" -c \
-    'import sys; from utils.logging import create_experiment_dir; print(create_experiment_dir(fallback_name=sys.argv[1]))' "knn_eball_${ARCH}")"
+GRAPH_DECODING_EXPERIMENT_DIR="$(PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}" "$PY" -c \
+    'import sys; from geoand.logging import create_experiment_dir; print(create_experiment_dir(fallback_name=sys.argv[1]))' "knn_eball_${ARCH}")"
 export GRAPH_DECODING_EXPERIMENT_DIR
 echo ">>> Experiment output: $GRAPH_DECODING_EXPERIMENT_DIR"
 cp "$CONFIG" "$GRAPH_DECODING_EXPERIMENT_DIR/batch_config.yaml"
 CONFIG="$GRAPH_DECODING_EXPERIMENT_DIR/batch_config.yaml"
 "$PY" tools/snapshot_experiment.py "$PWD" "$GRAPH_DECODING_EXPERIMENT_DIR"
-TRAIN_ENTRYPOINT="$GRAPH_DECODING_EXPERIMENT_DIR/source_snapshot/src/main.py"
+TRAIN_ENV=("env" "PYTHONPATH=$GRAPH_DECODING_EXPERIMENT_DIR/source_snapshot${PYTHONPATH:+:$PYTHONPATH}")
 printf '%s\n' running > "$GRAPH_DECODING_EXPERIMENT_DIR/batch_status.txt"
 FAILED_LOG="$GRAPH_DECODING_EXPERIMENT_DIR/failed_runs.txt"
 : > "$FAILED_LOG"
@@ -50,7 +50,7 @@ for SEED in $SEEDS; do
         ds="${pair%%:*}"
         K="${pair##*:}"
         echo ">>> [seed=$SEED] $ds (K=$K): $(date '+%F %T')"
-        if ! "$PY" "$TRAIN_ENTRYPOINT" --config "$CONFIG" --dataset "$ds" --K "$K" --seed "$SEED" --device cuda; then
+        if ! "${TRAIN_ENV[@]}" "$PY" -m geoand.main --config "$CONFIG" --dataset "$ds" --K "$K" --seed "$SEED" --device cuda; then
             echo "[seed=$SEED] $ds" >> "$FAILED_LOG"
             echo ">>> [seed=$SEED] $ds FAILED, continuing"
         fi

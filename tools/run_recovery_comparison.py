@@ -103,7 +103,7 @@ def main():
                     archive.mkdir(parents=True, exist_ok=True)
                     out.rename(archive/out.name)
                 out.mkdir(parents=True)
-                command = [sys.executable, str(source/'src/compare_recovery.py'), '--dataset', dataset,
+                command = [sys.executable, '-m', 'geoand.compare_recovery', '--dataset', dataset,
                            '--K', str(DATASETS[dataset]), '--seed', str(seed), '--output', str(out)]
                 print(f'Starting {dataset} seed={seed}', flush=True)
                 with (out/'console.log').open('w') as log:

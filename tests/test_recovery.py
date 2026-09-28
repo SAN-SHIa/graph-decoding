@@ -14,9 +14,9 @@ from scipy.sparse.csgraph import shortest_path
 import torch
 from torch_geometric.data import Data
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT/'src'))
-import main
-from utils.recovery import GAT, GIN, Net, node_identifiers, proposed_embedding, proposed_distances
+sys.path.insert(0, str(ROOT))
+import geoand.main as main
+from geoand.recovery import GAT, GIN, Net, node_identifiers, proposed_embedding, proposed_distances
 spec = importlib.util.spec_from_file_location('original_recovery', ROOT/'gnnrecover/gnn_utils.py')
 original = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(original)
@@ -69,7 +69,7 @@ class RecoveryTests(unittest.TestCase):
             deg = np.diff(A.indptr)
             fr, to = A.nonzero()
             selected = np.array([0, 3, 7, 10])
-            with patch('utils.recovery.stationary', return_value=pr):
+            with patch('geoand.recovery.stationary', return_value=pr):
                 distances = proposed_distances(A)
             with patch.object(original.np.random, 'choice', return_value=selected):
                 reference = original.reconstruct_full(2, deg, pr, 12, 4, fr, to)
@@ -104,7 +104,7 @@ class RecoveryTests(unittest.TestCase):
 
 
     def test_comparison_records_disconnected_baseline_and_continues(self):
-        import compare_recovery
+        import geoand.compare_recovery as compare_recovery
         dense = self.A.toarray()
         dense[:6, 6:] = dense[6:, :6] = 0
         A = csr_matrix(dense)
@@ -128,7 +128,7 @@ class RecoveryTests(unittest.TestCase):
 
 
     def test_gat_gin_use_exact_uniform_input_every_epoch(self):
-        from utils.model import GraphSAGE_UniformScale
+        from geoand.models import GraphSAGE_UniformScale
         density = torch.arange(36, dtype=torch.float32).reshape(12, 3) / 10
         captures = {}
         for architecture, cls in [('uniform', GraphSAGE_UniformScale), ('gat', GAT), ('gin', GIN)]:
@@ -138,7 +138,7 @@ class RecoveryTests(unittest.TestCase):
                 seen.append(data.x.detach().cpu().clone())
                 return original_forward(model, data, *args, **kwargs)
             with patch.object(cls, 'forward', capture), \
-                 patch('utils.recovery.node_identifiers', side_effect=AssertionError('random identifiers forbidden')), \
+                 patch('geoand.recovery.node_identifiers', side_effect=AssertionError('random identifiers forbidden')), \
                  patch.object(main, 'logger', logging.getLogger('test')):
                 main.run_training(12, self.xy, torch.arange(8), self.edges, density, self.A,
                                   'TOY', {'epochs': 2, 'lr': .002}, {}, 5, device='cpu',

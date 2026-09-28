@@ -9,8 +9,8 @@ from pathlib import Path
 import numpy as np
 import torch
 from scipy.sparse.csgraph import connected_components
-import main as core
-from utils.model import dG, seed_everything
+from geoand import main as core
+from geoand.models import dG, seed_everything
 
 PROTOCOL = 'structural5_lr002_v2'
 METHODS = ('uniform', 'bc_skip', 'gat', 'proposed', 'gin')

@@ -18,9 +18,9 @@ import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.patheffects as PathEffects
 
-sys.path.insert(0, "src")
-from utils.model import dG, moon, seed_everything
-from utils.datasets import get_dataset_by_name
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from geoand.models import dG, moon, seed_everything
+from geoand.datasets import get_dataset_by_name
 
 DATASET_ORDER = ["moon", "circles", "spiral", "swissroll2d", "scurve2d",
                  "grid", "ring", "line", "wave", "adult"]

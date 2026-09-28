@@ -16,7 +16,7 @@ import matplotlib.pyplot as plt
 import matplotlib.patheffects as effects
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'src'))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from visualize_bc_skip_reconstruction import configure_plot_fonts, display_limits
 
 DATASETS = ['moon','circles','spiral','swissroll2d','scurve2d','grid','ring','line','wave','adult']

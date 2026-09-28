@@ -18,10 +18,10 @@ from torch_geometric.data import Data
 from scipy.sparse import csr_matrix
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
-import main
-from utils.model import BCSkip
-from utils.position import landmark_features
+sys.path.insert(0, str(ROOT))
+import geoand.main as main
+from geoand.models import BCSkip
+from geoand.position import landmark_features
 
 
 def original_encoder_class():
