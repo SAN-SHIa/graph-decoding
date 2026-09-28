@@ -1,8 +1,19 @@
-# GraphDecoding
+# GeoAnD
 
 [![arXiv](https://img.shields.io/badge/arXiv-2301.10956-b31b1b.svg)](https://arxiv.org/abs/2301.10956)
 
-Extended implementation of [Graph Neural Networks can Recover the Hidden Features Solely from the Graph Structure](https://arxiv.org/abs/2301.10956) (ICML 2023) by Ryoma Sato.
+Extended implementation of [Graph Neural Networks can Recover the Hidden Features Solely from the Graph Structure](https://arxiv.org/abs/2301.10956) (ICML 2023) by Ryoma Sato. Formerly titled *GraphDecoding*.
+
+**Method naming (canonical)** — internal keys / CLI values are unchanged (historical batches record them); display names are synchronized everywhere:
+
+| Internal key | Model class | Display name |
+|---|---|---|
+| `legacy` | `GraphSAGE_SimpleScale` | SimpleScale |
+| `uniform` | `GraphSAGE_UniformScale` | **Scale-GNN** |
+| `bc_skip` | `BCSkip` | **GeoAnD (ours)** |
+| `proposed` | `Net` | Proposed (ICML 2023) |
+| `pgnn` / `gat` / `gin` / `position_mlp` | — | P-GNN / GAT / GIN / PositionMLP |
+| downstream `ours_e400` / `ours_uniform3_e400` / `edge_lr004_e400` | ports of SimpleScale / Scale-GNN-3 / GeoAnD | ours(pre v1) / ours(pre v2) / GeoAnD(ours) |
 
 > **2026-09-28 refactor**: the main-line code was restructured from `src/` into
 > the `geoand/` package (behavior-preserving moves only). The two core

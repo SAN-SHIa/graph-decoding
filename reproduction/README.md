@@ -43,6 +43,8 @@
 
 PGNN 使用原生维度 Cora/CiteSeer=121、PubMed=196、Photo=144；其余表中方法输出 8 维。不要替换成 `pgnn_8d_edge_e400`，后者不在参考表中。
 
+展示名统一映射（内部键不变）：几何 `uniform`→**Scale-GNN**、`bc_skip`→**GeoAnD(ours)**、`proposed`→Proposed(ICML 2023)；下游 `ours_e400`→SimpleScale 移植、`ours_uniform3_e400`→Scale-GNN 3 层移植、`edge_lr004_e400`→GeoAnD。冻结参考表沿用制表时的原始标签。
+
 ## 重训入口
 
 ```bash

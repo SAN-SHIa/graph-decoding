@@ -21,7 +21,7 @@ from visualize_bc_skip_reconstruction import configure_plot_fonts, display_limit
 
 DATASETS = ['moon','circles','spiral','swissroll2d','scurve2d','grid','ring','line','wave','adult']
 METHODS = ['uniform','bc_skip','gat','proposed','gin']
-LABELS = {'uniform':'ScaleGNN','bc_skip':'GeoAnD','gat':'GAT','proposed':'Proposed (ICML 2023)','gin':'GIN'}
+LABELS = {'uniform':'Scale-GNN','bc_skip':'GeoAnD','gat':'GAT','proposed':'Proposed (ICML 2023)','gin':'GIN'}
 
 
 def dg(x, y):
