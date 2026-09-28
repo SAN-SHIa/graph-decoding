@@ -13,7 +13,7 @@ from improvements import landmark_positions
 from core import fit, make_encoder, VARIANTS, LEARNING_RATES
 from report_results import choose
 
-spec = importlib.util.spec_from_file_location('historical_core', Path(__file__).resolve().parents[1] / 'simplification/core.py')
+spec = importlib.util.spec_from_file_location('historical_core', Path(__file__).resolve().parent / 'historical_core.py')
 historical = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(historical)
 

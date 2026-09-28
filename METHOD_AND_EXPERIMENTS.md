@@ -207,10 +207,10 @@ data.x = [ int(无向平均度), n, zscore(谱得分), zscore(度/均值), zscor
 | 2026-09-12     | `depth_scaled`(新增层加门)                                                                                                                                   | 550 fits    | 5 层加门后 dG 中位降 46%;计数变 {3:3,4:11,5:8}                                                                            |
 | 2026-09-13     | `depth_uniform`(uniform 1/2/3/4/5/6/8/10)                                                                                                                    | 880 fits    | 3 与 4 层各 7/22;**选 3 层**(省 29.7% 参数/31.5% 时间)                                                              |
 | 2026-09-14     | `docs/final_3layer_config.md` 定稿,default.yaml 固化 uniform 3 层                                                                                            | —          | —                                                                                                                        |
-| 2026-09-15     | 下游`abc_round1`(A/B/C/BC)、`bc_round2`(BC 优化)、`pgnn_comparison`                                                                                      | 144/180/96  | B、C 有效;bc_skip 3/4 数据集超 ICML2023                                                                                   |
+| 2026-09-15     | 下游`abc_round1`(A/B/C/BC)、`bc_round2`(BC 优化)、`pgnn_comparison`(2026-09-28:前两者与 pgnn_comparison 的 outputs 删除;bc_round2 保留为 ICML 锚点)                                                                                      | 144/180/96  | B、C 有效;bc_skip 3/4 数据集超 ICML2023                                                                                   |
 | 2026-09-16/17  | 主线`knn_eball_{position_mlp, bc_skip, pgnn, pgnn_ones, bc_skip_main, bc_skip_bypass, default, 重跑}`                                                        | 各 110      | bc_skip 18/20 条件最低;bc_skip_bypass≡position_mlp                                                                       |
 | 2026-09-17     | commit`feat: all in one`;`rerun_20260917` 复现校验                                                                                                         | —          | 同配置跨批波动 2–16%(GPU 非确定性)                                                                                       |
-| 2026-09-16     | 下游`simplification`(六组消融)                                                                                                                               | 168         | 选出 position_only(17,416 参数,容差内)                                                                                    |
+| 2026-09-16     | 下游`simplification`(六组消融;2026-09-28 删除)                                                                                                                               | 168         | 选出 position_only(17,416 参数,容差内)                                                                                    |
 | 2026-09-17–20 | 下游`edge_bce_tuning`→`baselines_bce400`→`pgnn_bce400`                                                                                                 | 108+24 新训 | bc_skip 定 lr .004/400 轮纯边 BCE,基线同预算重训(9 法复用)并新增 P-GNN ——**合并产出下游最终表(§6.6 核心实验二)** |
 | 2026-09-18     | `recovery_comparison_20260918`(旧协议:随机标识+lr.001)                                                                                                       | 550         | 已被 v2 协议取代;2026-09-28 重构时按激进清理删除(outputs 未跟踪,不可恢复)                                                 |
 | 2026-09-20     | **`recovery_structural5_lr002_20260920_174242`(最终五方法批)**                                                                                         | 540+10      | **bc_skip 20/20 可用条件绝对最优**;uniform 第二;GAT/GIN 失败                                                        |
@@ -385,7 +385,7 @@ held-out dG_test 均值±std 代表行(完整 22×8 表在该批 `depth_comparis
 
 #### 演化历史(支撑实验,非最终口径)
 
-**(a) 基线轮(`outputs/verification_cuda`,108/108;lr=.002/100 轮 + 边 BCE)**:
+**(a) 基线轮(`outputs/verification_cuda`,108/108;该批 2026-09-28 删除,结论数值见本节;lr=.002/100 轮 + 边 BCE)**:
 
 | 方法                       |                  Cora |              CiteSeer |             PubMed |              Photo |
 | -------------------------- | --------------------: | --------------------: | -----------------: | -----------------: |
@@ -400,7 +400,7 @@ held-out dG_test 均值±std 代表行(完整 22×8 表在该批 `depth_comparis
 
 → 学习编码器全败给 ICML2023 构造式恢复,触发改进轮。
 
-**(b) A/B/C 第一轮(`outputs/abc_round1_20260915`,144/144;lr=.002/100 轮,边+游走目标)**:
+**(b) A/B/C 第一轮(`outputs/abc_round1_20260915`,144/144;该批 2026-09-28 删除,结论数值保留于 `downstream_task/IMPROVEMENT_RESULTS.md`;lr=.002/100 轮,边+游走目标)**:
 
 | 方法           |        Cora |    CiteSeer |      PubMed |       Photo |
 | -------------- | ----------: | ----------: | ----------: | ----------: |
@@ -537,8 +537,8 @@ OMP_NUM_THREADS=1 .venv/bin/python -B tools/audit_bc_optimization.py downstream_
 | 复现波动校验                            | `outputs/rerun_20260917/uniform_vs_old.csv`、`bc_skip_vs_old.csv`(由 `tools/compare_batches.py` 生成)                                             |
 | **下游最终表(核心实验二)**        | `downstream_task/outputs/baselines_bce400_20260918/REPORT.md`(tuned 表,9 方法)+ `pgnn_bce400_20260920/REPORT.md`(PGNN 行 `pgnn_native_edge_e400`) |
 | GeoAnD(lr/轮数选择依据)                 | `downstream_task/outputs/edge_bce_tuning_20260917/selection.json`(`selected: edge_lr004_e400`)                                                      |
-| 下游基线轮                              | `downstream_task/outputs/verification_cuda/REPORT.md`、`summary.csv`                                                                                |
-| A/B/C 与 BC 第二轮                      | `downstream_task/IMPROVEMENT_RESULTS.md`、`BC_OPTIMIZATION_RESULTS.md`(及对应 outputs 目录)                                                         |
+| 下游基线轮(已删,结论在 §6.6a)          | (原 `verification_cuda/REPORT.md`,2026-09-28 删除)                                                                                |
+| A/B/C 与 BC 第二轮                      | `downstream_task/IMPROVEMENT_RESULTS.md`、`BC_OPTIMIZATION_RESULTS.md`(abc_round1 输出已删;bc_round2 输出保留为 ICML 锚点与审计对象)              |
 | 下游审计                                | `downstream_task/outputs/bc_round2_20260915/audit.json`                                                                                               |
 | 图几何诊断(E-ball/KNN 度数等)           | 五方法批`graph_geometry_diagnostics_seed0.csv`                                                                                                        |
 | 历史 GNN 对比(不可与现行配对)           | `gnnrecover/results.csv`(旧协议批 `recovery_comparison_20260918_163642` 已于 2026-09-28 激进清理删除)                                               |
@@ -566,3 +566,13 @@ OMP_NUM_THREADS=1 .venv/bin/python -B tools/audit_bc_optimization.py downstream_
 **同步删除**(git 历史可恢复):`geometry_task/`、渗流脚本、`tools/{semi_adult,feature_analysis}.py`、`docs/*.orig` 与 4 个输出不存在的 render 脚本、`downstream_task/reference/`;outputs 激进清理见 §5/§9 注记。
 
 **重构后验证**(2026-09-28,详见 `reproduction/README.md`):单元测试 64/64;产物审计重算 1,080 个 dG 与 120 份分类预测,与冻结参考表(`reproduction/reference_audit_20260928/`)逐项一致;几何冒烟(moon,n=100,K=12,30 地标,2 轮)10/10;下游冒烟(Cora seed0,GeoAnD,2 轮)审计通过。
+
+### 10.1 2026-09-28 下游重构（第二轮）
+
+**范围**:删除探索性实验组子包 `downstream_task/{pgnn_comparison,simplification}/`（git 历史可恢复）与其 outputs,及 `abc_round1_20260915`、`verification_cuda` 输出;保留引用链四批 `bc_round2_20260915`（ICML 锚点,edge 阶段默认 reference）→ `edge_bce_tuning_20260917` → `baselines_bce400_20260918` → `pgnn_bce400_20260920`（核心2+审计）。outputs 由 1.2G 减至 545M。
+
+**oracle 迁移**:两个保留链子包的先例回归测试依赖被删子包——`simplification/core.py` → `edge_bce_tuning/historical_core.py`、`pgnn_comparison/core.py` → `pgnn_bce400/old_pgnn_core.py`,消费方测试路径同步更新。根目录 `*.py` 全部未动,`code_sha256` 冻结校验（16c94b2e…）保持不变。
+
+**冻结文件遗留**:`downstream_task/test_protocol.py` 属冻结范围,其两个移植精确性测试仍加载重构前 `src/utils/model.py` 路径（必错）;等价测试已迁至 `port_checks/test_port_exactness.py`（加载 `geoand/models.py`,2/2 通过）。`reference/` 钉定作者代码经 `prepare_data.py --reference` 重新下载并入库（28K）,冻结的 provenance 存在性测试恢复通过。
+
+**链复现验证（2026-09-28,Cora seed0,e400,三阶段全真预算）**:GeoAnD 重训（val_acc=0.7211,含 ICML 参照复用与冻结校验）→ 7 基线（9/9 审计通过）→ 原生 P-GNN;产物审计 1,080 dG + 120 预测与冻结参考表一致。

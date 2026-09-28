@@ -1,11 +1,13 @@
 # 真实网络上的无节点属性下游验证
 
-## BC＋位置直连精简实验（2026-09-16）
+> **结构（2026-09-28 重构后）**：本目录的**主实验链**为三阶段 —— `edge_bce_tuning/`（GeoAnD 重训，含 ICML 参照复用）→ `baselines_bce400/`（7 个旧编码器）→ `pgnn_bce400/`（原生 P-GNN，产出最终 120 项表），由仓库根 `reproduction/run_core.sh downstream` 驱动。根目录 `*.py` 被 `code_sha256` 冻结校验钉住（锚点 `outputs/bc_round2_20260915`），不可修改。历史探索轮（下文 P-GNN 对照、精简实验）的子包已删除，其回归 oracle 分别迁至 `pgnn_bce400/old_pgnn_core.py` 与 `edge_bce_tuning/historical_core.py`；`port_checks/` 存放针对 `geoand/models.py` 的移植精确性测试（冻结的根 `test_protocol.py` 仍指向重构前 `src/` 路径，属已知遗留）。保留的 outputs 仅引用链四批：`bc_round2_20260915`（ICML 锚点）→ `edge_bce_tuning_20260917` → `baselines_bce400_20260918` → `pgnn_bce400_20260920`。
+
+## BC＋位置直连精简实验（2026-09-16）（历史轮，代码与输出已归档删除）
 
 六组：去结构缩放、线性位置直连、二者组合、组合再删中间图层、仅位置MLP、仅边重构。
 同500地标、8维输出、4数据集×3种子、固定100/200轮；新增144检查点，另24个原版引用。
 仅按验证集的预声明容差筛选精简版本，不按测试分数选组；所有对照完整报告。
-原版训练源码和旧输出不改写。详见[方案及选择规则](simplification/PLAN.md)。
+原版训练源码和旧输出不改写。方案见 git 历史（`simplification/PLAN.md`，2026-09-28 删除）；结论：验证集容差内选出 position_only（17,416 参数）。其实现 oracle 迁至 `edge_bce_tuning/historical_core.py`。
 
 ```bash
 .venv/bin/python -B downstream_task/simplification/test_simplification.py
@@ -17,16 +19,14 @@
 输出目录中保存 `REPORT.md`、`summary.csv`、`selection.json`、`audit.json`；
 完成必须以 `completion.json` 中168/168、0失败、audit_passed=true为准。
 
-## P-GNN 新增对照（2026-09-15）
+## P-GNN 新增对照（2026-09-15）（历史轮，代码与输出已归档删除）
 
 对比固定的 `bc_skip_e200`，保留100轮检查点。直接使用ICML 2019 P-GNN官方架构，
 同时报告原生K维边目标、原生K维边＋游走目标、8维适配边＋游走目标；不是原论文任务的逐分数复现。
 4数据集×3种子×3条新增轨迹×2检查点=72项；另24项BC旧结果经重新核对后复用，旧结果不覆盖。
 原生K随图规模为121/121/196/144，不能将原生P-GNN误标为8维。
 
-- [固定协议、来源及适配边界](pgnn_comparison/PLAN.md)
-- [训练与官方架构适配](pgnn_comparison/core.py)、[持久运行入口](pgnn_comparison/run_experiment.py)
-- [正式运行目录](outputs/pgnn_comparison_20260915/)
+子包 `pgnn_comparison/` 已删除（git 历史可恢复）；其实现 oracle 迁至 `pgnn_bce400/old_pgnn_core.py`，正式输出 `outputs/pgnn_comparison_20260915/` 已删除，结论保留于本节文字。
 
 ```bash
 .venv/bin/python -B downstream_task/pgnn_comparison/test_pgnn.py

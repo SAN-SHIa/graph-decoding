@@ -9,7 +9,7 @@ import torch
 from data import make_inputs
 from core import fit, prepare_anchors, VARIANTS
 
-spec = importlib.util.spec_from_file_location('old_pgnn', Path(__file__).resolve().parents[1] / 'pgnn_comparison/core.py')
+spec = importlib.util.spec_from_file_location('old_pgnn', Path(__file__).resolve().parent / 'old_pgnn_core.py')
 old = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(old)
 
