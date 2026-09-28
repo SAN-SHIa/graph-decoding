@@ -120,7 +120,7 @@ def main():
                 # Runs from the frozen source_snapshot via cwd (see Popen below), so -m resolves geoand there.
                 return [sys.executable,'-u','-m','geoand.compare_recovery','--dataset',j['dataset'],'--K',str(DATASETS[j['dataset']]),'--seed',str(j['seed']),'--output',j['output']]
             script={'geoand':'edge_bce_tuning','baselines':'baselines_bce400','pgnn':'pgnn_bce400'}[j['kind']]
-            cmd=[sys.executable,'-u',str(ROOT/'downstream_task'/script/'run_experiment.py'),'--output',j['output'],'--datasets',j['dataset'],'--seeds',str(j['seed']),'--checkpoints','400','--gpus','0']
+            cmd=[sys.executable,'-u',str(ROOT/'task'/'downstream_task'/script/'run_experiment.py'),'--output',j['output'],'--datasets',j['dataset'],'--seeds',str(j['seed']),'--checkpoints','400','--gpus','0']
             if j['kind']=='geoand':cmd+=['--variants','edge_lr004']
             else:cmd+=['--reference',next(x['output'] for x in jobs if x['id']==j['dependency'])]
             if j['kind']=='pgnn':cmd+=['--variants','pgnn_native_edge']
