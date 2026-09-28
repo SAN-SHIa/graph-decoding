@@ -26,10 +26,10 @@ import torch_geometric
 from threadpoolctl import threadpool_limits
 
 from data import ROOT, load_graph
-from run import initialize_worker, write_json, code_hash
+from runtime.integrity import initialize_worker, write_json, code_hash
 from training import linear_probes, scores
 from core import VARIANTS, fit
-from improvements import landmark_positions
+from models.improvements import landmark_positions
 from report_results import generate
 
 
@@ -38,8 +38,11 @@ def sha(path):
 
 
 def sources():
-    return sorted(list(ROOT.glob("*.py")) + list(HERE.glob("*.py")) + [HERE / "PLAN.md"])
-
+    files = [ROOT / "cli.py"] if (ROOT / "cli.py").exists() else []
+    for pkg in ("data", "models", "training", "evaluation", "runtime"):
+        files += list((ROOT / pkg).rglob("*.py"))
+    files += list((ROOT / "scripts").glob("*.py")) + list((ROOT / "tests").glob("*.py"))
+    return sorted(files + list(HERE.glob("*.py")) + [HERE / "PLAN.md"])
 
 def source_digest():
     digest = hashlib.sha256()
@@ -136,19 +139,23 @@ def run_partition(config, device, assignments):
                                     np.testing.assert_array_equal(saved["embedding"], embedding)
                                 return
                             if variant == "edge_lr002" and epoch == 200 and config["include_reference"]:
-                                old_folder = verify_reference(
-                                    ROOT / "outputs/simplification_20260916", dataset, seed, meta, y, masks)
-                                old_path = old_folder / "edge_only_e200.json"
-                                old = json.loads(old_path.read_text())
-                                with np.load(old_folder / "edge_only_e200_embeddings.npz") as saved:
-                                    # CUDA scatter reductions need not be bitwise reproducible.
-                                    max_error = float(np.max(np.abs(saved["embedding"] - embedding)))
-                                    exact = bool(np.array_equal(saved["embedding"], embedding))
-                                details["historical_replay"] = {
-                                    "source": str(old_path), "source_sha256": sha(old_path),
-                                    "embedding_max_absolute_error": max_error, "embedding_bitwise_equal": exact,
-                                    "old_tuned_val_accuracy": old["probes"]["tuned"]["val"]["accuracy"],
-                                    "old_tuned_test_accuracy": old["probes"]["tuned"]["test"]["accuracy"]}
+                                legacy = ROOT / "outputs/simplification_20260916"
+                                if not legacy.exists():
+                                    details["historical_replay"] = {"available": False, "reason":
+                                        "simplification_20260916 removed in the 2026-09-28 cleanup"}
+                                else:
+                                    old_folder = verify_reference(legacy, dataset, seed, meta, y, masks)
+                                    old_path = old_folder / "edge_only_e200.json"
+                                    old = json.loads(old_path.read_text())
+                                    with np.load(old_folder / "edge_only_e200_embeddings.npz") as saved:
+                                        # CUDA scatter reductions need not be bitwise reproducible.
+                                        max_error = float(np.max(np.abs(saved["embedding"] - embedding)))
+                                        exact = bool(np.array_equal(saved["embedding"], embedding))
+                                    details["historical_replay"] = {
+                                        "source": str(old_path), "source_sha256": sha(old_path),
+                                        "embedding_max_absolute_error": max_error, "embedding_bitwise_equal": exact,
+                                        "old_tuned_val_accuracy": old["probes"]["tuned"]["val"]["accuracy"],
+                                        "old_tuned_test_accuracy": old["probes"]["tuned"]["test"]["accuracy"]}
                             start = time.perf_counter()
                             probes, predictions = linear_probes(embedding, y, masks)
                             torch.save(state, path.with_suffix(".pt"))
@@ -251,7 +258,7 @@ def audit(output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--reference", type=Path, default=ROOT / "outputs/bc_round2_20260915")
+    parser.add_argument("--reference", type=Path, default=ROOT / "outputs/icml_anchor_20260928")
     parser.add_argument("--datasets", nargs="+", choices=["Cora", "CiteSeer", "PubMed", "Photo"],
                         default=["Cora", "CiteSeer", "PubMed", "Photo"])
     parser.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2])

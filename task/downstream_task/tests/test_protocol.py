@@ -1,4 +1,8 @@
 """Meaningful checks for faithful reconstruction and leakage-sensitive protocol."""
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))  # repo/task for geoand
 import importlib.util
 from pathlib import Path
 import sys
@@ -13,7 +17,7 @@ import torch
 from torch_geometric.data import Data
 
 from data import GraphInputs, ROOT, make_inputs, validate_splits
-from icml2023 import reconstruct
+from models.icml2023 import reconstruct
 from models import Ours, OursUniform3, make_model
 from training import EdgeSampler, linear_probes
 
@@ -34,7 +38,9 @@ class ProtocolTests(unittest.TestCase):
         cls.graph = make_inputs(torch.tensor(edges), 64)
 
     def test_original_ours_port_is_exact_at_dim_two(self):
-        source = load_module(ROOT.parent / "src" / "utils" / "model.py", "original_model")
+        import geoand.models as _gm
+        class _Source: GraphSAGE_SimpleScale = _gm.GraphSAGE_SimpleScale
+        source = _Source
         torch.manual_seed(4)
         original = source.GraphSAGE_SimpleScale().eval()
         torch.manual_seed(4)
@@ -46,7 +52,9 @@ class ProtocolTests(unittest.TestCase):
         torch.testing.assert_close(original(data), port(self.graph), rtol=0, atol=0)
 
     def test_uniform_three_layer_port_is_exact_at_dim_two(self):
-        source = load_module(ROOT.parent / "src" / "utils" / "model.py", "current_model")
+        import geoand.models as _gm
+        class _Source: GraphSAGE_UniformScale = _gm.GraphSAGE_UniformScale
+        source = _Source
         torch.manual_seed(4)
         original = source.GraphSAGE_UniformScale(
             input_features="global_local", num_layers=3, dropout_p=0.3).eval()

@@ -3,8 +3,8 @@ import time
 import numpy as np
 import torch
 from torch import nn
-from bc_optimization import SkipLandmarkEncoder
-from improvements import pair_loss
+from models.bc_optimization import SkipLandmarkEncoder
+from models.improvements import pair_loss
 from training import EdgeSampler
 
 LEARNING_RATES = {"edge_lr001": .001, "edge_lr002": .002, "edge_lr004": .004}

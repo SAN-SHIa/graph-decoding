@@ -9,7 +9,7 @@ import networkx as nx
 import numpy as np
 import torch
 from data import make_inputs
-from improvements import landmark_positions
+from models.improvements import landmark_positions
 from core import fit, make_encoder, VARIANTS, LEARNING_RATES
 from report_results import choose
 

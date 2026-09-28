@@ -1,4 +1,7 @@
 """Regression and protocol tests for the fixed BC optimization experiment."""
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
 import inspect
 import unittest
 
@@ -6,10 +9,10 @@ import networkx as nx
 import numpy as np
 import torch
 
-from bc_optimization import (VARIANTS, RECONSTRUCT, SKIP, make_encoder,
+from models.bc_optimization import (VARIANTS, RECONSTRUCT, SKIP, make_encoder,
                              variance_covariance, embedding_diagnostics, fit_trajectory)
 from data import make_inputs
-from improvements import landmark_positions, fit_variant, LandmarkEncoder
+from models.improvements import landmark_positions, fit_variant, LandmarkEncoder
 
 
 class BCOptimizationTests(unittest.TestCase):

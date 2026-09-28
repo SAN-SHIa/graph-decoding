@@ -4,8 +4,8 @@ import numpy as np
 import torch
 from torch import nn
 import torch.nn.functional as F
-from bc_optimization import SkipLandmarkEncoder
-from improvements import five_fields, WalkSampler, pair_loss
+from models.bc_optimization import SkipLandmarkEncoder
+from models.improvements import five_fields, WalkSampler, pair_loss
 from training import EdgeSampler
 
 VARIANTS = ("no_gate", "linear_skip", "clean", "shallow_clean", "position_only", "edge_only")

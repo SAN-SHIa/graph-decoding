@@ -154,11 +154,13 @@ geo-and/
     │   ├── scripts/          # Thin entries: batch runners, summarizers, visualizers, report
     │   ├── docs/             # Protocol notes, research records, figures
     │   └── tests/            # 64 unit tests
-    └── downstream_task/      # Node classification (core experiment 2)
-        ├── edge_bce_tuning/ → baselines_bce400/ → pgnn_bce400/   # three-stage retrain chain
-        ├── pgnn_reference/ / reference/ / port_checks/           # runtime + provenance + port tests
-        ├── scripts/          # audit_bc_optimization
-        └── outputs/          # Kept reference-chain batches (gitignored)
+    └── downstream_task/      # Node classification (core experiment 2), same layout
+        ├── cli.py            # Thin dispatcher: verify / chain / anchor / report
+        ├── data/ models/ training/ evaluation/ runtime/          # shared library (code_sha256-frozen set)
+        ├── edge_bce_tuning/ → baselines_bce400/ → pgnn_bce400/   # three-stage retrain chain (protocol owners)
+        ├── scripts/          # round entries, reports, make_icml_anchor.py
+        ├── tests/ docs/      # tests (incl. port exactness) and round PLAN/RESULTS docs
+        └── outputs/          # icml_anchor_20260928 + reference-chain batches (gitignored)
 ```
 
 ---

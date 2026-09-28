@@ -1,4 +1,7 @@
 """Run the approved A/B/C/BC experiment with persistent logs and resumable fits."""
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
 import argparse
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from datetime import datetime, timezone
@@ -23,9 +26,9 @@ import torch
 import torch_geometric
 
 from data import ROOT, DATASETS, load_graph
-from icml2023 import reconstruct
-from improvements import VARIANTS, POSITIONAL, landmark_positions, fit_variant
-from run import code_hash, initialize_worker, write_json
+from models.icml2023 import reconstruct
+from models.improvements import VARIANTS, POSITIONAL, landmark_positions, fit_variant
+from runtime.integrity import code_hash, initialize_worker, write_json
 from training import fit_encoder, linear_probes
 
 REFERENCES = ("icml2023", "ours", "ours_uniform3", "sage", "gat")

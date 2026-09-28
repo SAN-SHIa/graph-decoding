@@ -1,6 +1,8 @@
 # 真实网络上的无节点属性下游验证
 
-> **结构（2026-09-28 重构后）**：本目录的**主实验链**为三阶段 —— `edge_bce_tuning/`（GeoAnD 重训，含 ICML 参照复用）→ `baselines_bce400/`（7 个旧编码器）→ `pgnn_bce400/`（原生 P-GNN，产出最终 120 项表），由仓库根 `reproduction/run_core.sh downstream` 驱动。根目录 `*.py` 被 `code_sha256` 冻结校验钉住（锚点 `task/geoand/outputs/bc_round2_20260915`），不可修改。历史探索轮（下文 P-GNN 对照、精简实验）的子包已删除，其回归 oracle 分别迁至 `pgnn_bce400/old_pgnn_core.py` 与 `edge_bce_tuning/historical_core.py`；`port_checks/` 存放针对 `geoand/models.py` 的移植精确性测试（冻结的根 `test_protocol.py` 仍指向重构前 `src/` 路径，属已知遗留）。保留的 outputs 仅引用链四批：`bc_round2_20260915`（ICML 锚点）→ `edge_bce_tuning_20260917` → `baselines_bce400_20260918` → `pgnn_bce400_20260920`。
+> **结构（2026-09-28 第四轮整理后）**：本目录按与 `task/geoand/` 相同的布局组织 —— `cli.py`（薄命令分发：verify/chain/anchor/report）、`data/`（graph.py + 数据集）、`models/`（encoders=ours 移植与 GNN 基线、icml2023、improvements/bc_optimization=历史 B/C/BC 方法）、`training/`（EdgeSampler/fit_encoder，重导出 linear_probes）、`evaluation/`（线性探针）、`runtime/`（write_json/code_hash/initialize_worker）、`scripts/`（各轮入口与报告）、`tests/`（含 port_checks 并入的移植精确性测试）、`docs/`（各轮 PLAN/RESULTS 与图表）、`outputs/`。三个协议子包 `edge_bce_tuning/ → baselines_bce400/ → pgnn_bce400/` 位置不变。
+>
+> **冻结校验与 ICML 锚点**：`runtime/integrity.code_hash()` 现按相对路径+字节覆盖新布局的共享库与工具（cli/data/models/training/evaluation/runtime/scripts/tests）。重组改变了该哈希，因此用 `scripts/make_icml_anchor.py` 以确定性库调用重建了 ICML 锚点 `outputs/icml_anchor_20260928`（12/12 数据集-种子与 `bc_round2_20260915` 的 dataset/split/landmark_positions/icml2023 全部产物**逐位一致**），`edge_bce_tuning` 的默认 reference 已指向它；chain 各阶段间仍互相校验 `root_source_sha256`。历史批次原样保留（其 config 记录的是旧布局哈希，属冻结证据）。`test_protocol.py` 的两个移植精确性测试已改从 `geoand.models` 包加载（旧 `src/` 路径遗留清零）。
 
 ## BC＋位置直连精简实验（2026-09-16）（历史轮，代码与输出已归档删除）
 
@@ -43,9 +45,9 @@
 
 位置直连、地标距离向量重构、方差/去相关约束及位置直连+重构组合，另设无缩放和MLP对照。
 7条学习轨迹各训练200轮，固定保存100/200轮；4数据集×3种子共168个学习检查点，另有12个ICML参照。
-主比较使用同200轮的原BC，避免把训练预算增加当作结构创新。详见 [BC_OPTIMIZATION_PLAN.md](BC_OPTIMIZATION_PLAN.md)。
+主比较使用同200轮的原BC，避免把训练预算增加当作结构创新。详见 [BC_OPTIMIZATION_PLAN.md](docs/BC_OPTIMIZATION_PLAN.md)。
 
-已完成180/180，失败0；[结果与审计](BC_OPTIMIZATION_RESULTS.md)。验证集选出的`bc_skip_e200`在Cora/PubMed/Photo各3/3次超过ICML，CiteSeer仍落后；相同100轮和200轮下均12/12次优于原BC。
+已完成180/180，失败0；[结果与审计](docs/BC_OPTIMIZATION_RESULTS.md)。验证集选出的`bc_skip_e200`在Cora/PubMed/Photo各3/3次超过ICML，CiteSeer仍落后；相同100轮和200轮下均12/12次优于原BC。
 
 ```bash
 .venv/bin/python -B task/downstream_task/test_bc_optimization.py
@@ -60,10 +62,10 @@
 ## A/B/C 改进实验（2026-09-15）
 
 已批准的 A（稳定缩放残差）、B（地标位置）、C（多跳目标）、B+C 及三个位置对照，
-使用独立入口；具体组别、预算和判定规则见 [IMPROVEMENT_PLAN.md](IMPROVEMENT_PLAN.md)。
+使用独立入口；具体组别、预算和判定规则见 [IMPROVEMENT_PLAN.md](docs/IMPROVEMENT_PLAN.md)。
 所有输出均为8维；D不参与。同期包含五个历史方法参照，四数据集三种子共144项。
 
-本轮已完成144/144、失败0，见 [IMPROVEMENT_RESULTS.md](IMPROVEMENT_RESULTS.md)。
+本轮已完成144/144、失败0，见 [IMPROVEMENT_RESULTS.md](docs/IMPROVEMENT_RESULTS.md)。
 B+C 在全部12个数据集—种子组合上优于旧 Ours 和 uniform3；仅在 PubMed 上测试均值略高于 ICML（+0.33个百分点），尚不能宣称稳定超越。
 本轮在训练前指定标准化、验证集选C的LR为主指标；下文历史实验的“主表/补充表”称谓不改变本轮判据。
 

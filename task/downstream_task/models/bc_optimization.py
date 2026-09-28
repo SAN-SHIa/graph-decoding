@@ -6,7 +6,7 @@ import torch
 from torch import nn
 import torch.nn.functional as F
 
-from improvements import LandmarkEncoder, WalkSampler, pair_loss
+from models.improvements import LandmarkEncoder, WalkSampler, pair_loss
 from training import EdgeSampler
 
 VARIANTS = ("bc", "bc_skip", "bc_reconstruct", "bc_vcreg", "bc_skip_reconstruct",

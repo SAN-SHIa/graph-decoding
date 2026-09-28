@@ -586,3 +586,13 @@ OMP_NUM_THREADS=1 .venv/bin/python -B task/geoand/scripts/audit_bc_optimization.
 **冻结与复现不变量**:下游 `code_sha256`(16c94b2e…)不变(哈希只含文件名+字节,整目录搬移无影响);`port_checks` 改为导入 `geoand.models` 包;快照冻结改为 `task/geoand/**`;批处理脚本以 `PYTHONPATH=<快照>/task python -m geoand.cli` 执行冻结代码;默认 outputs 根改为 `task/geoand/outputs/`。
 
 **本轮验证**(2026-09-28):单元测试 64/64;下游 code_hash 不变;快照冻结 374 文件且可从快照导入;run_knn_eball/schedule_core 干跑正常;产物审计 1,080 dG + 120 预测与冻结参考表逐行一致;几何冒烟(moon n=100 K=12 2 轮)10/10 且数值与上一布局逐位一致;下游三阶段 e400 链(Cora seed0)复跑通过。
+
+### 10.3 2026-09-28 下游目录整理(第四轮,与 geoand 同构)
+
+**布局**:`task/downstream_task/` → `cli.py`(薄分发:verify/chain/anchor/report)+ `data/`(graph.py)+ `models/`(encoders/icml2023/improvements/bc_optimization)+ `training/`(edge.py,重导出探针)+ `evaluation/`(probes.py)+ `runtime/`(integrity.py)+ `scripts/`(各轮入口/报告/锚点生成)+ `tests/`(含并入的 port_checks)+ `docs/`(各轮 PLAN/RESULTS 与图表)+ `outputs/`;三个协议子包位置不变。
+
+**code_hash 重定义**:按相对路径+字节覆盖 cli/data/models/training/evaluation/runtime/scripts/tests(实验子包仍在其外,同旧语义)。重组必然改变该哈希——这是该校验的本意。
+
+**ICML 锚点重建**:`scripts/make_icml_anchor.py` 以确定性库调用重建 `outputs/icml_anchor_20260928`(4 数据集×3 种子);**12/12 与 `bc_round2_20260915` 的 dataset.json/split/landmark_positions/icml2023(embedding+predictions+probes+details)全部逐位一致**,edge 阶段默认 reference 已指向新锚点,chain 各阶段间互验 `root_source_sha256` 不变。历史批次原样保留(记录旧布局哈希,属冻结证据)。附带修复:`edge_lr002@e200` 对已删除 simplification 批的历史回放改为显式降级记录;`test_protocol.py` 两个 `src/` 路径遗留测试改从 `geoand.models` 包加载(遗留清零)。
+
+**验证**(2026-09-28):下游 7 个测试模块全部通过(test_protocol 7/7);锚点 12/12 逐位等价;e400 三阶段链(Cora seed0)以默认新锚点复跑通过。

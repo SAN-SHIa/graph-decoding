@@ -55,7 +55,7 @@ GPU=3 TAG=my_downstream bash reproduction/run_core.sh downstream
 GPU=0 TAG=my_full_run bash reproduction/run_core.sh all
 ```
 
-使用唯一 TAG。几何实验自动冻结源码（`geoand/`、`task/geoand/scripts/`、`tests/`、`configs/`、`docs/` 复制进批次 `source_snapshot/`），训练后导出四张总览 PDF。下游分三步重训 GeoAnD、七个旧编码器和原生 PGNN；后续阶段核验复用前一阶段的新结果，最终 120 项。无训练参数的 ICML 算法复用历史表示并重新拟合/核验线性探针。所有下游阶段保存代码快照、环境、权重和表示。
+使用唯一 TAG。几何实验自动冻结源码（`geoand/`、`task/geoand/scripts/`、`tests/`、`configs/`、`docs/` 复制进批次 `source_snapshot/`），训练后导出四张总览 PDF。下游分三步重训 GeoAnD、七个旧编码器和原生 PGNN；后续阶段核验复用前一阶段的新结果，最终 120 项。无训练参数的 ICML 算法复用确定性锚点 `task/downstream_task/outputs/icml_anchor_20260928`（2026-09-28 由 `scripts/make_icml_anchor.py` 重建，与原 `bc_round2_20260915` 锚点的全部 ICML 产物逐位一致）并重新拟合/核验线性探针。所有下游阶段保存代码快照、环境、权重和表示。
 
 最终检查几何 `batch_status.txt`（`complete_with_unsupported (540 completed, 10 unsupported)`），下游 `completion.json` 的 completed=expected=120、failure_count=0、audit_passed=true。日志或进程启动不代表完成。中断后应使用各原始入口的 `--resume`，保持原 output、参数和 reference；不要直接重新执行整条流水线覆盖已有阶段。
 

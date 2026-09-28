@@ -1,4 +1,7 @@
 """Checks for positional inputs, fair controls, walk sampling and new training."""
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
 import inspect
 import unittest
 
@@ -8,7 +11,7 @@ import torch
 from torch import nn
 
 from data import make_inputs
-from improvements import (VARIANTS, POSITIONAL, WALK, landmark_positions, make_variant,
+from models.improvements import (VARIANTS, POSITIONAL, WALK, landmark_positions, make_variant,
                           WalkSampler, fit_variant, StableScale)
 from models import Ours
 

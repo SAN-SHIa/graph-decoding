@@ -26,10 +26,10 @@ import torch_geometric
 from threadpoolctl import threadpool_limits
 
 from data import ROOT, load_graph
-from run import initialize_worker, write_json, code_hash
+from runtime.integrity import initialize_worker, write_json, code_hash
 from training import linear_probes, scores
 from core import VARIANTS, fit
-from improvements import landmark_positions
+from models.improvements import landmark_positions
 from report_results import generate
 
 
@@ -38,8 +38,11 @@ def sha(path):
 
 
 def sources():
-    return sorted(list(ROOT.glob("*.py")) + list(HERE.glob("*.py")) + [HERE / "PLAN.md"])
-
+    files = [ROOT / "cli.py"] if (ROOT / "cli.py").exists() else []
+    for pkg in ("data", "models", "training", "evaluation", "runtime"):
+        files += list((ROOT / pkg).rglob("*.py"))
+    files += list((ROOT / "scripts").glob("*.py")) + list((ROOT / "tests").glob("*.py"))
+    return sorted(files + list(HERE.glob("*.py")) + [HERE / "PLAN.md"])
 
 def source_digest():
     digest = hashlib.sha256()

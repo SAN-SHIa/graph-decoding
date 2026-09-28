@@ -32,9 +32,9 @@ def original_encoder_class():
     # Read the actual frozen definitions without importing downstream runners
     # or colliding with their top-level 'models'/'training' module names.
     namespace = {"torch": torch, "nn": nn, "F": F, "SAGEConv": SAGEConv}
-    for file, names in (("models.py", {"tiny_sage_weights"}),
-                        ("improvements.py", {"five_fields", "LandmarkEncoder"}),
-                        ("bc_optimization.py", {"SkipLandmarkEncoder"})):
+    for file, names in (("models/encoders.py", {"tiny_sage_weights"}),
+                        ("models/improvements.py", {"five_fields", "LandmarkEncoder"}),
+                        ("models/bc_optimization.py", {"SkipLandmarkEncoder"})):
         path = ROOT / "task" / "downstream_task" / file
         tree = ast.parse(path.read_text())
         tree.body = [node for node in tree.body if getattr(node, "name", None) in names]

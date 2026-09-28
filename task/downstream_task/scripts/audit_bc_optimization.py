@@ -1,4 +1,7 @@
 """Read-only BC round2 artifact audit; --save writes only this run's audit.json."""
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
 import argparse
 from collections import Counter
 from datetime import datetime, timezone
@@ -10,7 +13,7 @@ import numpy as np
 from sklearn.metrics import accuracy_score, f1_score
 import torch
 
-ROOT = Path(__file__).resolve().parents[1] / "downstream_task"
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def digest_sources(directory):

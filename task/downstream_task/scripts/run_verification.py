@@ -1,4 +1,7 @@
 """Run reproducible attribute-free frozen-embedding comparisons."""
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
 import argparse
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from datetime import datetime
@@ -20,30 +23,12 @@ import torch
 import torch_geometric
 
 from data import DATASETS, ROOT, load_graph, paper_inputs
-from icml2023 import reconstruct
 from models import METHODS
+from models.icml2023 import reconstruct
 from training import fit_encoder, linear_probes
+from runtime.integrity import write_json, code_hash, initialize_worker
 
-
-def write_json(path, value):
-    temp = path.with_suffix(".tmp")
-    temp.write_text(json.dumps(value, indent=2, allow_nan=False), encoding="utf-8")
-    temp.replace(path)
-
-
-def code_hash():
-    h = hashlib.sha256()
-    for path in sorted(ROOT.glob("*.py")):
-        h.update(path.name.encode())
-        h.update(path.read_bytes())
-    return h.hexdigest()
-
-
-def initialize_worker(threads):
-    # PyTorch allows inter-op thread configuration only once per process.
-    torch.set_num_threads(threads)
-    torch.set_num_interop_threads(1)
-    torch.use_deterministic_algorithms(True)
+RUNTIME_ROOT = Path(__file__).resolve().parents[1]
 
 
 def run_one(config, dataset, seed):
@@ -95,6 +80,7 @@ def run_one(config, dataset, seed):
                   f"tuned_acc={probes['tuned']['test']['accuracy']:.4f} "
                   f"seconds={result['total_seconds']:.1f}", flush=True)
         return completed
+
 
 
 def main():

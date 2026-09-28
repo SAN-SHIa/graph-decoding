@@ -1,4 +1,7 @@
 """Persistent runner for predeclared B+C optimization and fixed-epoch snapshots."""
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
 import argparse
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from datetime import datetime, timezone
@@ -22,11 +25,11 @@ from threadpoolctl import threadpool_limits
 import torch
 import torch_geometric
 
-from bc_optimization import VARIANTS, fit_trajectory
+from models.bc_optimization import VARIANTS, fit_trajectory
 from data import ROOT, DATASETS, load_graph
-from icml2023 import reconstruct
-from improvements import landmark_positions
-from run import code_hash, initialize_worker, write_json
+from models.icml2023 import reconstruct
+from models.improvements import landmark_positions
+from runtime.integrity import code_hash, initialize_worker, write_json
 from run_improvements import check_previous
 from training import linear_probes
 

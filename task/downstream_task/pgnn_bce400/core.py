@@ -15,7 +15,7 @@ import torch
 from torch import nn
 import torch.nn.functional as F
 
-from improvements import five_fields, pair_loss
+from models.improvements import five_fields, pair_loss
 from training import EdgeSampler
 
 REFERENCE = Path(__file__).resolve().parents[1] / "pgnn_reference"
