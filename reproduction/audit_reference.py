@@ -9,7 +9,8 @@ from sklearn.metrics import accuracy_score, f1_score
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / 'tools'))
+sys.path.insert(0, str(ROOT / 'task'))
+sys.path.insert(0, str(ROOT / 'task/geoand/scripts'))
 from visualize_recovery_comparison import load_case
 
 METHODS = {'GCN':'gcn_e400', 'GAT':'gat_e400', 'GIN':'gin_e400',
@@ -20,8 +21,8 @@ DATASETS = ['Cora', 'CiteSeer', 'PubMed', 'Photo']
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--geometry', type=Path, default=ROOT/'outputs/recovery_structural5_lr002_20260920_174242')
-    parser.add_argument('--downstream', type=Path, default=ROOT/'downstream_task/outputs/pgnn_bce400_20260920')
+    parser.add_argument('--geometry', type=Path, default=ROOT/'task/geoand/outputs/recovery_structural5_lr002_20260920_174242')
+    parser.add_argument('--downstream', type=Path, default=ROOT/'task/downstream_task/outputs/pgnn_bce400_20260920')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)

@@ -16,9 +16,10 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT/'tools'))
+sys.path.insert(0, str(ROOT/'task'))
+sys.path.insert(0, str(ROOT/'task/geoand/scripts'))
 from run_recovery_comparison import DATASETS, METHODS, PROTOCOL, summarize
-from snapshot_experiment import snapshot
+from geoand.runtime.snapshot import snapshot
 
 
 def save(path, value):
@@ -75,9 +76,9 @@ def main():
     ap.add_argument('--dry-run',action='store_true')
     args=ap.parse_args()
     if not args.tag.replace('_','').replace('-','').isalnum(): ap.error('Invalid tag')
-    run=ROOT/'outputs'/f'core_scheduler_{args.tag}'
-    geo=ROOT/'outputs'/f'core_geometry_{args.tag}'
-    down=ROOT/'downstream_task/outputs'/f'core_downstream_{args.tag}'
+    run=ROOT/'task/geoand/outputs'/f'core_scheduler_{args.tag}'
+    geo=ROOT/'task/geoand/outputs'/f'core_geometry_{args.tag}'
+    down=ROOT/'task/downstream_task/outputs'/f'core_downstream_{args.tag}'
     jobs=[]
     # Prioritize a downstream chain when its predecessor completes; geometry fills the other slots.
     for ds in ('Cora','CiteSeer','PubMed','Photo'):
@@ -164,7 +165,7 @@ def main():
                 logfile=run/f"{j['id']}.attempt{j['attempts']}.log"
                 env=dict(os.environ,CUDA_VISIBLE_DEVICES=str(g['index']),OMP_NUM_THREADS='2',OPENBLAS_NUM_THREADS='2',MKL_NUM_THREADS='2',CUBLAS_WORKSPACE_CONFIG=':4096:8',PYTHONDONTWRITEBYTECODE='1',PYTORCH_CUDA_ALLOC_CONF='expandable_segments:True')
                 cmd=command(j);h=logfile.open('w')
-                p=subprocess.Popen(cmd,cwd=source if j['kind']=='geometry' else ROOT,env=env,stdin=subprocess.DEVNULL,stdout=h,stderr=subprocess.STDOUT)
+                p=subprocess.Popen(cmd,cwd=(source/'task') if j['kind']=='geometry' else ROOT,env=env,stdin=subprocess.DEVNULL,stdout=h,stderr=subprocess.STDOUT)
                 j.update(state='running',pid=p.pid,gpu=g['index'],log=str(logfile),command=cmd,started_at=datetime.now().isoformat())
                 active[g['index']]=(p,j,h)
                 print(f"START GPU {g['index']}: {j['id']} PID {p.pid}",flush=True)
@@ -176,7 +177,7 @@ def main():
             if count+unsupported!=550:raise RuntimeError('Geometry count mismatch')
             (geo/'batch_status.txt').write_text(f'complete_with_unsupported ({count} completed, {unsupported} unsupported)\n')
             with (run/'figures.log').open('w') as log:
-                subprocess.run([sys.executable,str(source/'tools/visualize_recovery_comparison.py'),str(geo),'--seed','0'],cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,check=True)
+                subprocess.run([sys.executable,str(source/'task/geoand/scripts/visualize_recovery_comparison.py'),str(geo),'--seed','0'],cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,check=True)
             subprocess.run([sys.executable,str(ROOT/'reproduction/audit_reference.py'),'--geometry',str(geo),'--downstream',str(down),'--output',str(run/'final_audit')],check=True)
         else:(geo/'batch_status.txt').write_text('scheduler_finished_with_failures; see scheduler state\n')
         persist();save(run/'completion.json',dict(complete=not failed,failed_jobs=failed,finished_at=datetime.now().isoformat()))

@@ -45,19 +45,19 @@ Compare SimpleScale with different neighborhood construction methods (KNN and e-
 
 ```bash
 # Single dataset
-python -m geoand.main --dataset moon --K 900
+python -m geoand.cli --dataset moon --K 900
 
 # Full experiment suite
-bash run_knn_eball.sh
+bash task/geoand/scripts/run_knn_eball.sh
 ```
 
-Each batch creates `outputs/<tmux-session>_<YYYYMMDD_HHMM>/` once and saves
+Each batch creates `task/geoand/outputs/<tmux-session>_<YYYYMMDD_HHMM>/` once and saves
 all datasets and seeds underneath it. Outside tmux, the batch name is
 `knn_eball`. For example, running the script in a session named `knn_eball`
 produces:
 
 ```text
-outputs/knn_eball_20260907_0944/
+task/geoand/outputs/knn_eball_20260907_0944/
 ├── main-moon-seed0-20260907_0944/
 │   ├── moon.log
 │   ├── moon.png
@@ -67,16 +67,16 @@ outputs/knn_eball_20260907_0944/
 ```
 
 Dataset directory names include the effective seed (`--seed`, or `runtime.seed`
-from the configuration when running `geoand/main.py` without `--seed`).
+from the configuration when running `geoand/cli.py` without `--seed`).
 
 Starting the batch again creates a new experiment directory. Name collisions
 within the same minute receive `_2`, `_3`, etc., for both experiment and dataset
 directories, so previous results are preserved. Background plots stay in their
 dataset directory.
 
-A standalone `python -m geoand.main ...` run creates its own experiment directory
+A standalone `python -m geoand.cli ...` run creates its own experiment directory
 (using `main` outside tmux). To group separate manual commands, pass the same
-`--experiment-dir outputs/my_experiment` to each command. Batch scripts pass their
+`--experiment-dir task/geoand/outputs/my_experiment` to each command. Batch scripts pass their
 parent directory through `GRAPH_DECODING_EXPERIMENT_DIR`.
 
 **Results** (lower dG is better):
@@ -117,9 +117,9 @@ uv pip install --no-build-isolation -e .   # optional: make geoand importable an
 source .venv/bin/activate
 
 # Two core experiments (see reproduction/README.md for acceptance criteria)
-bash run_knn_eball.sh                       # batch protocol (KNN/e-ball families)
-.venv/bin/python tools/run_recovery_comparison.py --gpu 0   # core experiment 1
-bash downstream_task/run_cuda.sh            # downstream verification round
+bash task/geoand/scripts/run_knn_eball.sh                       # batch protocol (KNN/e-ball families)
+.venv/bin/python task/geoand/scripts/run_recovery_comparison.py --gpu 0   # core experiment 1
+bash task/downstream_task/run_cuda.sh            # downstream verification round
 
 # Historical GNN comparison (superseded protocol, kept as provenance)
 cd gnnrecover && bash run_gnn.sh
@@ -135,23 +135,30 @@ and node classification) lives in [`reproduction/README.md`](reproduction/README
 
 ```
 geo-and/
-├── geoand/                   # Main-line package (pip-installable)
-│   ├── main.py               # Single-run entry: python -m geoand.main
-│   ├── compare_recovery.py   # Five-method paired comparison (core experiment 1)
-│   ├── models.py             # SimpleScale / UniformScale / PositionMLP / BCSkip
-│   ├── datasets.py           # 11 dataset loaders
-│   ├── position.py / pgnn.py / recovery.py / visualization.py / logging.py
-│   └── data/adult.data       # UCI Adult source file
+├── pyproject.toml            # package = geoand (found under task/), console script `geoand`
+├── README.md / METHOD_AND_EXPERIMENTS.md / LICENSE / requirements.txt
 ├── configs/                  # YAML configs (default = uniform L=3)
-├── tools/                    # Batch launchers, summarizers, visualizers, snapshots
-├── tests/                    # 64 unit tests
-├── reproduction/             # Core-experiment reproduction layer (audit + retrain)
-├── downstream_task/          # Node-classification experiments (core experiment 2)
-├── gnnrecover/               # Historical GNN comparison (provenance, superseded)
-├── docs/                     # Design notes and figures
-├── outputs/                  # Experiment batches (gitignored)
-├── pyproject.toml / requirements.txt
-└── README.md / METHOD_AND_EXPERIMENTS.md
+├── gnnrecover/               # Historical GNN comparison (provenance, superseded protocol)
+├── reproduction/             # Cross-task reproduction layer (audit + retrain + scheduler)
+└── task/
+    ├── geoand/               # Geometry recovery (core experiment 1)
+    │   ├── cli.py            # Argument parsing and command dispatch: python -m geoand.cli
+    │   ├── compare_recovery.py  # Five-method paired comparison (protocol structural5_lr002_v2)
+    │   ├── models/           # simple_scale / uniform_scale / position_mlp / bc_skip / pgnn / baselines
+    │   ├── training/         # data (graph construction & features) / features / loop / recovery
+    │   ├── evaluation/       # dG metric
+    │   ├── visualization/    # plotting library
+    │   ├── runtime/          # logging (shared logger), env (seed/device), process, snapshot
+    │   ├── data/             # dataset loaders + adult.data
+    │   ├── outputs/          # Run artifacts (gitignored)
+    │   ├── scripts/          # Thin entries: batch runners, summarizers, visualizers, report
+    │   ├── docs/             # Protocol notes, research records, figures
+    │   └── tests/            # 64 unit tests
+    └── downstream_task/      # Node classification (core experiment 2)
+        ├── edge_bce_tuning/ → baselines_bce400/ → pgnn_bce400/   # three-stage retrain chain
+        ├── pgnn_reference/ / reference/ / port_checks/           # runtime + provenance + port tests
+        ├── scripts/          # audit_bc_optimization
+        └── outputs/          # Kept reference-chain batches (gitignored)
 ```
 
 ---
@@ -192,14 +199,14 @@ allow layer 1 to aggregate varying structural descriptors immediately.
 
 ```bash
 # Replace the two global inputs with the existing three structural features.
-.venv/bin/python -m geoand.main --architecture legacy --dataset moon --K 900 --input-features local
+.venv/bin/python -m geoand.cli --architecture legacy --dataset moon --K 900 --input-features local
 
 # Compare all three modes on exactly the same graphs and train/test split.
-.venv/bin/python -m geoand.main --architecture legacy --dataset moon --K 900 --seed 0 --compare-input-features
+.venv/bin/python -m geoand.cli --architecture legacy --dataset moon --K 900 --seed 0 --compare-input-features
 
 # Small CPU comparison; --no-viz skips all plotting and background workers.
 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2 \
-  .venv/bin/python -m geoand.main --architecture legacy --dataset moon --n 300 --K 30 \
+  .venv/bin/python -m geoand.cli --architecture legacy --dataset moon --n 300 --K 30 \
   --epochs 100 --seed 0 --device cpu --compare-input-features --no-viz
 ```
 
@@ -234,7 +241,7 @@ Run the targeted checks with:
 
 ### Full comparison using the original batch protocol
 
-The input ablation now uses `run_knn_eball.sh` directly, sharing its original
+The input ablation now uses `task/geoand/scripts/run_knn_eball.sh` directly, sharing its original
 11 dataset/K pairs and five default seeds (0–4). The script explicitly reads
 `configs/default.yaml`: requested n=5000, train_ratio=0.7, epochs=100,
 lr=0.002, E-ball percentile=5.0 and scaling_factor=2.7. Existing dataset loaders
@@ -242,14 +249,14 @@ produce n=4900 for grid and n=2490 for adult; the per-run metrics record actual 
 
 ```bash
 # Print the 55 dataset/seed commands without creating directories or training.
-bash run_knn_eball.sh --architecture legacy --compare-input-features --no-viz --dry-run
+bash task/geoand/scripts/run_knn_eball.sh --architecture legacy --compare-input-features --no-viz --dry-run
 
 # Full suite: 11 datasets × 5 seeds × 2 graph types × 3 inputs = 330 fits.
-GPU=0 bash run_knn_eball.sh --architecture legacy --compare-input-features --no-viz
+GPU=0 bash task/geoand/scripts/run_knn_eball.sh --architecture legacy --compare-input-features --no-viz
 
 # The same full-scale protocol with only seed 0, or only local inputs.
-GPU=0 bash run_knn_eball.sh --architecture legacy --compare-input-features --no-viz --seed 0
-GPU=0 bash run_knn_eball.sh --architecture legacy --input-features local --no-viz
+GPU=0 bash task/geoand/scripts/run_knn_eball.sh --architecture legacy --compare-input-features --no-viz --seed 0
+GPU=0 bash task/geoand/scripts/run_knn_eball.sh --architecture legacy --input-features local --no-viz
 ```
 
 `--config` selects another YAML explicitly. `SEEDS="0 1"` also overrides the
@@ -278,7 +285,7 @@ The final comparison validates the expected fit count before marking completion.
 You can also refresh a summary manually:
 
 ```bash
-.venv/bin/python tools/summarize_input_ablation.py outputs/YOUR_BATCH
+.venv/bin/python task/geoand/scripts/summarize_input_ablation.py task/geoand/outputs/YOUR_BATCH
 ```
 
 The earlier n=300, K=30 smoke comparison changed both sample count and K/n
@@ -337,27 +344,27 @@ exact checkpoint keys, initialization and forward behavior for every input mode.
 
 ```bash
 # Single graph/dataset experiment, sharing graph tensors and the split across depths.
-.venv/bin/python -m geoand.main --architecture legacy --no-dropout-extra-layers \
+.venv/bin/python -m geoand.cli --architecture legacy --no-dropout-extra-layers \
   --dataset moon --K 900 --input-features global_local \
   --compare-depths 1 2 3 4 5 --no-viz
 
 # Full original batch protocol: 11 datasets × 5 seeds × 2 graphs × 5 depths = 550 fits.
-GPU=1 bash run_knn_eball.sh --architecture legacy --no-dropout-extra-layers \
+GPU=1 bash task/geoand/scripts/run_knn_eball.sh --architecture legacy --no-dropout-extra-layers \
   --input-features global_local \
   --compare-depths 1 2 3 4 5 --no-viz
 
 # Also compare scaling against a completed older depth batch, pairing dataset/seed/graph/depth.
-GPU=1 bash run_knn_eball.sh --architecture legacy --no-dropout-extra-layers \
+GPU=1 bash task/geoand/scripts/run_knn_eball.sh --architecture legacy --no-dropout-extra-layers \
   --input-features global_local --scale-extra-layers \
-  --compare-depths 1 2 3 4 5 --no-viz --reference-dir outputs/PREVIOUS_DEPTH_BATCH
+  --compare-depths 1 2 3 4 5 --no-viz --reference-dir task/geoand/outputs/PREVIOUS_DEPTH_BATCH
 
 # Inspect commands without starting training.
-bash run_knn_eball.sh --architecture legacy --no-dropout-extra-layers \
+bash task/geoand/scripts/run_knn_eball.sh --architecture legacy --no-dropout-extra-layers \
   --input-features global_local \
   --compare-depths 1 2 3 4 5 --no-viz --dry-run
 
 # Train one particular legacy depth explicitly; the project default is uniform depth 3.
-.venv/bin/python -m geoand.main --architecture legacy --input-features global_local --num-layers 4
+.venv/bin/python -m geoand.cli --architecture legacy --input-features global_local --num-layers 4
 ```
 
 Depth comparisons must include 3 as the reference. Compare depth and input
@@ -427,13 +434,13 @@ not the historical baseline. Compare depths within the same architecture.
 
 ```bash
 # Current default: one three-layer uniform model.
-.venv/bin/python -m geoand.main --config configs/default.yaml
+.venv/bin/python -m geoand.cli --config configs/default.yaml
 
 # Full 11-dataset × 5-seed run using the selected model.
-GPU=0 bash run_knn_eball.sh --no-viz
+GPU=0 bash task/geoand/scripts/run_knn_eball.sh --no-viz
 
 # Reproduce the completed depth ablation.
-GPU=2 bash run_knn_eball.sh --config configs/depth_dropout.yaml \
+GPU=2 bash task/geoand/scripts/run_knn_eball.sh --config configs/depth_dropout.yaml \
   --compare-depths 1 2 3 4 5 6 8 10 --no-viz
 ```
 
@@ -447,8 +454,8 @@ be attributed solely to dropout or scaling.
 
 ### GAT / Proposed / GIN versus uniform / bc_skip (100 steps)
 
-The `gnnrecover` baselines are available in `geoand/recovery.py` and through
-`python -m geoand.main --config configs/{gat,gin,proposed}.yaml`. The current protocol
+The `gnnrecover` baselines are available in `geoand/models/baselines.py + geoand/training/recovery.py` and through
+`python -m geoand.cli --config configs/{gat,gin,proposed}.yaml`. The current protocol
 `structural5_lr002_v2` uses Adam lr=0.002 and 100 epochs/iterations for **all five
 methods**, and fixed 5D global+structural inputs for GAT/GIN, exactly matching
 uniform's tensor: integer-truncated undirected average degree, node count,
@@ -475,21 +482,21 @@ with these experiments: the graphs, final evaluation and RNG resets differ.
 
 ```bash
 # Single baseline; same src graph construction, split and dG metrics.
-CUDA_VISIBLE_DEVICES=1 .venv/bin/python -m geoand.main --config configs/gat.yaml --device cuda --no-viz
+CUDA_VISIBLE_DEVICES=1 .venv/bin/python -m geoand.cli --config configs/gat.yaml --device cuda --no-viz
 
 # Full paired comparison: 11 datasets x 5 seeds x 2 graphs x 5 methods = 550 fits.
-.venv/bin/python tools/run_recovery_comparison.py --gpu 1
+.venv/bin/python task/geoand/scripts/run_recovery_comparison.py --gpu 1
 
 # Optional one-seed or one-dataset subset, still at the full 100-step budget.
-.venv/bin/python tools/run_recovery_comparison.py --gpu 1 --seeds 0 --datasets moon
+.venv/bin/python task/geoand/scripts/run_recovery_comparison.py --gpu 1 --seeds 0 --datasets moon
 
 # Refresh partial or completed results while the batch runs.
-.venv/bin/python tools/run_recovery_comparison.py --output outputs/YOUR_BATCH --summarize-only
+.venv/bin/python task/geoand/scripts/run_recovery_comparison.py --output task/geoand/outputs/YOUR_BATCH --summarize-only
 ```
 
 `geoand/compare_recovery.py` constructs targets, the 70% train split, and each graph
 only once for all five methods. Requested n=5000, dataset-specific K and E-ball
-settings follow `run_knn_eball.sh`; actual grid/adult sizes follow the loaders.
+settings follow `task/geoand/scripts/run_knn_eball.sh`; actual grid/adult sizes follow the loaders.
 Both controls are rerun at the shared learning rate 0.002 and 100 epochs.
 The earlier `recovery_comparison_20260918_163642` batch used random identifiers
 and lr=0.001 for GAT/GIN/Proposed; it was superseded by the v2 protocol and removed during the 2026-09-28 cleanup.
@@ -512,17 +519,17 @@ cells are marked unsupported, never assigned a score. Final status is
 `complete_with_unsupported` when applicable; completion validates successful
 plus explicitly unsupported fits. Unexpected training failures still stop the
 batch with a failure status. To continue a stopped batch while preserving
-completed dataset/seed cases, use `--output outputs/YOUR_BATCH --resume`.
+completed dataset/seed cases, use `--output task/geoand/outputs/YOUR_BATCH --resume`.
 A resume freezes a new source revision and archives incomplete attempts.
 
 ### Five-method reconstruction figures
 
 ```bash
-.venv/bin/python tools/visualize_recovery_comparison.py \
-  outputs/recovery_structural5_lr002_20260920_174242 --seed 0
+.venv/bin/python task/geoand/scripts/visualize_recovery_comparison.py \
+  task/geoand/outputs/recovery_structural5_lr002_20260920_174242 --seed 0
 ```
 
-This follows `tools/visualize_bc_skip_reconstruction.py` styling and reads saved
+This follows `task/geoand/scripts/visualize_bc_skip_reconstruction.py` styling and reads saved
 coordinates directly, without regenerating targets or retraining. Each dataset
 has E-ball/KNN rows and GT/Uniform/BCSkip/GAT/Proposed/GIN columns. Both PNG and
 PDF are exported, with one overview per graph and view mode. `shared` uses the

@@ -24,8 +24,12 @@ dependencies = [
 [project.optional-dependencies]
 dev = []
 
-[tool.setuptools]
-packages = ["geoand"]
+[project.scripts]
+geoand = "geoand.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["task"]
+include = ["geoand*"]
 
 [tool.setuptools.package-data]
 geoand = ["data/*.data"]

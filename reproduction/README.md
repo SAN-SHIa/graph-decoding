@@ -13,18 +13,18 @@
 .venv/bin/python -B reproduction/audit_reference.py --output reproduction/new_audit
 ```
 
-输出目录必须不存在。历史结果不会被改写。默认几何来源 `outputs/recovery_structural5_lr002_20260920_174242`，默认分类来源 `downstream_task/outputs/pgnn_bce400_20260920`。
+输出目录必须不存在。历史结果不会被改写。默认几何来源 `task/geoand/outputs/recovery_structural5_lr002_20260920_174242`，默认分类来源 `task/downstream_task/outputs/pgnn_bce400_20260920`。
 
 ## 实验一：几何恢复
 
-入口：`tools/run_recovery_comparison.py`，协议 `structural5_lr002_v2`。
+入口：`task/geoand/scripts/run_recovery_comparison.py`，协议 `structural5_lr002_v2`。
 
 - 11 数据集（moon, circles, spiral, swissroll2d, scurve2d, clusters, grid, ring, line, wave, adult），种子 0–4，E-ball/KNN，Uniform/BCSkip/GAT/Proposed/GIN；逐例入口 `python -m geoand.compare_recovery`。
 - n=5000（grid/adult 以实际加载数为准），70% 节点坐标监督，Adam lr=0.002，100 轮。
 - 每组共享目标、图、划分；只用训练节点坐标计算训练损失。测试 dG 独立做正交对齐。
 - 预期 550 项：历史结果 540 成功，10 项 clusters/BCSkip 因图不连通不支持，不应填零。
 - 参考四张 PDF 是 seed0 的 10 数据集总览（绘图默认排除 clusters）；shared/full 是两种视图，不是两套实验。
-- 参考数值：`outputs/recovery_structural5_lr002_20260920_174242/comparison.md`（dG_test 均值表；bc_skip 在全部 20 个可比条件最低）。
+- 参考数值：`task/geoand/outputs/recovery_structural5_lr002_20260920_174242/comparison.md`（dG_test 均值表；bc_skip 在全部 20 个可比条件最低）。
 
 ## 实验二：节点分类
 
@@ -55,7 +55,7 @@ GPU=3 TAG=my_downstream bash reproduction/run_core.sh downstream
 GPU=0 TAG=my_full_run bash reproduction/run_core.sh all
 ```
 
-使用唯一 TAG。几何实验自动冻结源码（`geoand/`、`tools/`、`tests/`、`configs/`、`docs/` 复制进批次 `source_snapshot/`），训练后导出四张总览 PDF。下游分三步重训 GeoAnD、七个旧编码器和原生 PGNN；后续阶段核验复用前一阶段的新结果，最终 120 项。无训练参数的 ICML 算法复用历史表示并重新拟合/核验线性探针。所有下游阶段保存代码快照、环境、权重和表示。
+使用唯一 TAG。几何实验自动冻结源码（`geoand/`、`task/geoand/scripts/`、`tests/`、`configs/`、`docs/` 复制进批次 `source_snapshot/`），训练后导出四张总览 PDF。下游分三步重训 GeoAnD、七个旧编码器和原生 PGNN；后续阶段核验复用前一阶段的新结果，最终 120 项。无训练参数的 ICML 算法复用历史表示并重新拟合/核验线性探针。所有下游阶段保存代码快照、环境、权重和表示。
 
 最终检查几何 `batch_status.txt`（`complete_with_unsupported (540 completed, 10 unsupported)`），下游 `completion.json` 的 completed=expected=120、failure_count=0、audit_passed=true。日志或进程启动不代表完成。中断后应使用各原始入口的 `--resume`，保持原 output、参数和 reference；不要直接重新执行整条流水线覆盖已有阶段。
 

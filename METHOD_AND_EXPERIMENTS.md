@@ -28,10 +28,10 @@
 
 | 实验线                  | 目录                                                   | 回答的问题                                                                                 | 状态             |
 | ----------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------ | ---------------- |
-| **主线:几何恢复** | `geoand/`、`configs/`、`tools/`、根 `outputs/` | 仅凭图结构,哪种架构/输入/深度能最好地恢复合成流形与 Adult 的隐藏 2D 坐标(以 dG 度量)       | 多批完成         |
-| **下游效用**      | `downstream_task/`                                   | 真实引文/共同作者图上,冻结表示 + 线性探针的节点分类准确率;由此演化出 B/C/BC/bc_skip 方法族 | 全部完成且过审计 |
+| **主线:几何恢复** | `geoand/`、`configs/`、`task/geoand/scripts/`、根 `task/geoand/outputs/` | 仅凭图结构,哪种架构/输入/深度能最好地恢复合成流形与 Adult 的隐藏 2D 坐标(以 dG 度量)       | 多批完成         |
+| **下游效用**      | `task/downstream_task/`                                   | 真实引文/共同作者图上,冻结表示 + 线性探针的节点分类准确率;由此演化出 B/C/BC/bc_skip 方法族 | 全部完成且过审计 |
 
-> **已删除**:第三个子包 `geometry_task/`(机制验证:换掉监督信号后 ours 对 GraphSAGE/GAT 的优势是否消失)于 2026-09-24 删除。其 CUDA 批当时仅完成 10/108,无可引用结论;代码与协议可从 git commit `0d97111` 找回,outputs/ 未被 git 跟踪、已不可恢复。
+> **已删除**:第三个子包 `geometry_task/`(机制验证:换掉监督信号后 ours 对 GraphSAGE/GAT 的优势是否消失)于 2026-09-24 删除。其 CUDA 批当时仅完成 10/108,无可引用结论;代码与协议可从 git commit `0d97111` 找回,task/geoand/outputs/ 未被 git 跟踪、已不可恢复。
 
 **故事线(结论先行)**:
 
@@ -47,17 +47,17 @@
 
 | 代码名 / config                             | 类与位置                                                    | 一句话描述                                                                          |          参数量 |
 | ------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------- | --------------: |
-| `legacy`                                  | `GraphSAGE_SimpleScale`,`geoand/models.py:182`          | 3 层 SAGE(5→128→128→64)+ 前两层密度门 + 输出 MLP 64→32→2                       |          53,922 |
-| `uniform`(默认,报告名 **Scale-GNN**) | `GraphSAGE_UniformScale`,`geoand/models.py:337`         | L 个完整 128 维 ScaledSAGEBlock(每块自带门+dropout)+ 纯 MLP 头 128→64→32→2       |     79,138(L=3) |
-| `position_mlp`                            | `PositionMLP`,`geoand/models.py:53`                     | 500 地标最短路跳数 → log1p → 列 z-score → MLP 500→32→32→2,无消息传递          |          17,154 |
-| `bc_skip`(报告名 **GeoAnD**)        | `BCSkip`,`geoand/models.py:79`                          | 37 维输入(5 字段+32 维地标投影)SAGE 主干 + 位置直连 skip 头(末层零初始化)           |          79,268 |
+| `legacy`                                  | `GraphSAGE_SimpleScale`,`geoand/models/simple_scale.py`          | 3 层 SAGE(5→128→128→64)+ 前两层密度门 + 输出 MLP 64→32→2                       |          53,922 |
+| `uniform`(默认,报告名 **Scale-GNN**) | `GraphSAGE_UniformScale`,`geoand/models/uniform_scale.py`         | L 个完整 128 维 ScaledSAGEBlock(每块自带门+dropout)+ 纯 MLP 头 128→64→32→2       |     79,138(L=3) |
+| `position_mlp`                            | `PositionMLP`,`geoand/models/position_mlp.py`                     | 500 地标最短路跳数 → log1p → 列 z-score → MLP 500→32→32→2,无消息传递          |          17,154 |
+| `bc_skip`(报告名 **GeoAnD**)        | `BCSkip`,`geoand/models/bc_skip.py`                          | 37 维输入(5 字段+32 维地标投影)SAGE 主干 + 位置直连 skip 头(末层零初始化)           |          79,268 |
 | `bc_skip_main` / `bc_skip_bypass`       | 同上,`ablation` 参数                                      | 只留主干 / 只留位置直连(bypass 与 position_mlp 数学等价)                            |     78,146 / — |
-| `pgnn` / `pgnn_ones`                    | `PGNNEncoder`,`geoand/pgnn.py`                          | 官方 P-GNN(You et al. ICML 2019, commit 74a7d3e)两层 backbone + anchor-set 消息传递 |           4,902 |
-| `gat`                                     | `geoand/recovery.py`                                      | 3 层 GATConv(16 heads×8 → 16×8 → 1),移植自 gnnrecover                           |          18,054 |
+| `pgnn` / `pgnn_ones`                    | `PGNNEncoder`,`geoand/models/pgnn.py`                          | 官方 P-GNN(You et al. ICML 2019, commit 74a7d3e)两层 backbone + anchor-set 消息传递 |           4,902 |
+| `gat`                                     | `geoand/models/baselines.py + geoand/training/recovery.py`                                      | 3 层 GATConv(16 heads×8 → 16×8 → 1),移植自 gnnrecover                           |          18,054 |
 | `gin`                                     | 同上                                                        | 3 层 GINConv(MLP 5→128→128→2)                                                    |          67,074 |
 | `proposed`                                | `recovery.py` + `model.py:Net/reconstruct`              | ICML2023 作者方法:地标 MDS 构造式恢复 + 标量缩放网络                                |          33,409 |
-| 下游`ours` / `ours_uniform3`            | `downstream_task/models.py`                               | legacy / uniform 的下游移植(输出 8 维,边 BCE 训练)                                  | 53,352 / 79,336 |
-| 下游`A`/`B`/`C`/`BC`/`bc_skip`    | `downstream_task/improvements.py`、`bc_optimization.py` | 见 §6.6                                                                            |              — |
+| 下游`ours` / `ours_uniform3`            | `task/downstream_task/models.py`                               | legacy / uniform 的下游移植(输出 8 维,边 BCE 训练)                                  | 53,352 / 79,336 |
+| 下游`A`/`B`/`C`/`BC`/`bc_skip`    | `task/downstream_task/improvements.py`、`bc_optimization.py` | 见 §6.6                                                                            |              — |
 
 图示资源:`figures/scale_gnn_framework.{png,pdf,svg}`(uniform/Scale-GNN 框架图,`figures/generate_scale_gnn_framework.py` 生成)、`docs/bc_skip_architecture_20260915.{png,svg}`(bc_skip 架构图)、`imgs/framework.png`(README 用总览图)。
 
@@ -70,7 +70,7 @@
 | `position_mlp` | `PositionMLP` | PositionMLP |
 | `bc_skip` | `BCSkip` | **GeoAnD(ours)** |
 | `pgnn` / `pgnn_ones` | `PGNNEncoder` | P-GNN(structural / ones) |
-| `gat` / `gin` | `geoand/recovery.py` | GAT / GIN |
+| `gat` / `gin` | `geoand/models/baselines.py + geoand/training/recovery.py` | GAT / GIN |
 | `proposed` | `Net` | Proposed(ICML 2023) |
 | 下游 `ours_e400` | SimpleScale 移植 | ours(pre v1) |
 | 下游 `ours_uniform3_e400` | Scale-GNN 3 层移植 | ours(pre v2) |
@@ -84,7 +84,7 @@
 
 **任务**:合成流形数据集的 2D 坐标被"隐藏",模型仅接触图结构派生的输入,输出每节点 2 维重建;训练时只有 70% 节点的真实坐标进入损失(传导式重建,非跨图泛化——测试节点仍在图中)。
 
-**dG(旋转/反射不变的平均重建 MSE,越低越好)**,`geoand/models.py:434`:
+**dG(旋转/反射不变的平均重建 MSE,越低越好)**,`geoand/evaluation/metrics.py`:
 
 ```
 dG(A, B) = mean_i ‖ (A R)_i − B_i ‖²,   其中 R = U Vᵀ,  AᵀB = U Σ Vᵀ (SVD)
@@ -92,10 +92,10 @@ dG(A, B) = mean_i ‖ (A R)_i − B_i ‖²,   其中 R = U Vᵀ,  AᵀB = U Σ 
 
 - 即先求 A→B 的**最优正交 Procrustes 对齐**(允许反射,不允许平移/缩放,不中心化),再取逐点平方误差均值;
 - 训练损失直接用该函数(SVD 在计算图内,可反传);
-- 三个报告变体(`geoand/main.py:691-692`):`dG_all`(全节点)、`dG_train`、`dG_test` —— **每个子集各自独立做最优正交对齐**,因此 dG_test 不是全局对齐后在子集上的残差;
+- 三个报告变体(`geoand/cli.py`):`dG_all`(全节点)、`dG_train`、`dG_test` —— **每个子集各自独立做最优正交对齐**,因此 dG_test 不是全局对齐后在子集上的残差;
 - 评估口径:训练结束后用**最终权重、dropout 关闭**前向一次,再算指标(与历史脚本"最后一次训练 forward(dropout 开启)"不同,见 §8.1)。gi
 
-### 3.2 数据集(11 个,`geoand/datasets.py`)
+### 3.2 数据集(11 个,`geoand/data/datasets.py`)
 
 moon、circles、spiral、swissroll2d(瑞士卷取 [0,2] 列投影)、scurve2d、clusters(make_blobs, 5 中心)、grid(70×70 网格 + 噪声)、ring、line、wave、adult。
 
@@ -103,7 +103,7 @@ moon、circles、spiral、swissroll2d(瑞士卷取 [0,2] 列投影)、scurve2d�
 - 多数生成器内部固定 `random_state=0`,但 spiral/grid/ring/line/wave 用全局 numpy 随机流,由 `seed_everything(seed)` 在 `prepare_data` 前调用决定 —— seed 同时影响数据、划分(`torch.randperm(n)[:3500]`)与训练;
 - **clusters 的 E-ball 图不连通(2 个分量)**,这是所有地标类架构(position_mlp/bc_skip/pgnn)在该条件下报错的根源(见 §8.3)。
 
-### 3.3 图构建(`geoand/main.py:52-77`)
+### 3.3 图构建(`geoand/training/data.py`)
 
 | 图           | 规则                                                              | 权重     |
 | ------------ | ----------------------------------------------------------------- | -------- |
@@ -112,7 +112,7 @@ moon、circles、spiral、swissroll2d(瑞士卷取 [0,2] 列投影)、scurve2d�
 
 每种图训练一次模型,同一 run 内 EBALL 与 KNN 共享数据、划分与 seed。
 
-### 3.4 节点输入特征(5 维,`geoand/main.py:98-133, 148-209`)
+### 3.4 节点输入特征(5 维,`geoand/training/data.py`)
 
 ```
 data.x = [ int(无向平均度), n, zscore(谱得分), zscore(度/均值), zscore(聚类系数/均值) ]
@@ -138,9 +138,9 @@ data.x = [ int(无向平均度), n, zscore(谱得分), zscore(度/均值), zscor
 - 位置直连:`position_skip = Linear(32→32)+LeakyReLU+Linear(32→2)`,**末层零初始化**(初始时整体等价于纯 BC 主干;skip_only 消融保留默认初始化,因零头 + Procrustes 梯度退化,`model.py:125-127` 有注释);
 - 输出 `z = trunk + position_skip(proj(positions))`;门/卷积权重 `normal(0, 1e-3)` 初始化。
 
-**地标特征(`geoand/position.py:10`)** — `np.random.RandomState(seed)` 选 `min(n,500)` 个地标 → **无权无向最短路跳数**(BFS)→ `log1p` → 全图逐列 z-score;**要求连通图,否则显式报错**(不删点、不欧氏填充、不改图);只接受 edge_index,不读真实坐标/边长。
+**地标特征(`geoand/training/features.py`)** — `np.random.RandomState(seed)` 选 `min(n,500)` 个地标 → **无权无向最短路跳数**(BFS)→ `log1p` → 全图逐列 z-score;**要求连通图,否则显式报错**(不删点、不欧氏填充、不改图);只接受 edge_index,不读真实坐标/边长。
 
-**GAT / GIN(`geoand/recovery.py`)** — 移植自 gnnrecover 并通过逐位等价测试(`tests/test_recovery.py`,forward+梯度 rtol=atol=0):GAT 为 `GATConv(5,16,heads=8)→LReLU→Dropout(.5)→GATConv(128,16,heads=8)→LReLU→Dropout(.5)→GATConv(128,2,heads=1)`;GIN 为 3 层 GINConv(每层 MLP `Linear(in,128)+LReLU+Linear(128,out)`)。当前协议下输入是**与 uniform 完全相同的固定 5 维张量**,无随机 one-hot 标识、无每 epoch 重采样(测试强制约束)。
+**GAT / GIN(`geoand/models/baselines.py + geoand/training/recovery.py`)** — 移植自 gnnrecover 并通过逐位等价测试(`tests/test_recovery.py`,forward+梯度 rtol=atol=0):GAT 为 `GATConv(5,16,heads=8)→LReLU→Dropout(.5)→GATConv(128,16,heads=8)→LReLU→Dropout(.5)→GATConv(128,2,heads=1)`;GIN 为 3 层 GINConv(每层 MLP `Linear(in,128)+LReLU+Linear(128,out)`)。当前协议下输入是**与 uniform 完全相同的固定 5 维张量**,无随机 one-hot 标识、无每 epoch 重采样(测试强制约束)。
 
 **Proposed(ICML2023 作者方法,`recovery.py` + `model.py:413`)** — 两部分:
 
@@ -173,11 +173,11 @@ data.x = [ int(无向平均度), n, zscore(谱得分), zscore(度/均值), zscor
 - **dataset/K 表**:moon 900、circles 900、spiral 950、swissroll2d 670、scurve2d 730、clusters 770、grid 1280、ring 730、line 1080、wave 650、adult 558。
 - **环境变量**:`GPU`(映射单卡到 CUDA_VISIBLE_DEVICES,默认 0)、`SEEDS`(默认 "0 1 2 3 4")、`PYTHON`(默认 .venv/bin/python)。
 - **参数**:`--config`(默认 configs/default.yaml,批启动时拷贝为 `batch_config.yaml` 并全程使用该快照)、`--seed`、`--input-features`、`--num-layers`、`--dropout-p`、`--architecture {legacy,uniform,position_mlp,bc_skip,pgnn,gat,gin,proposed}`、`--compare-input-features`、`--compare-depths D…`(必须含 3)、`--scale-extra-layers/--no-scale-extra-layers`、`--dropout-extra-layers/--no-dropout-extra-layers`、`--reference-dir`、`--no-viz`、`--dry-run`。
-- **流程**:tmux 会话名(或 `knn_eball`)作为批名 → `geoand.logging.create_experiment_dir` 生成 `outputs/<批名>_<时间戳>_<短时间戳>/` 并 export `GRAPH_DECODING_EXPERIMENT_DIR` → `tools/snapshot_experiment.py` 冻结源码到 `<批>/source_snapshot/`,**后续训练/汇总全部执行冻结代码** → `batch_status.txt` 状态机(running/complete/failed exit N)。
+- **流程**:tmux 会话名(或 `knn_eball`)作为批名 → `geoand.logging.create_experiment_dir` 生成 `task/geoand/outputs/<批名>_<时间戳>_<短时间戳>/` 并 export `GRAPH_DECODING_EXPERIMENT_DIR` → `task/geoand/scripts/snapshot_experiment.py` 冻结源码到 `<批>/source_snapshot/`,**后续训练/汇总全部执行冻结代码** → `batch_status.txt` 状态机(running/complete/failed exit N)。
 - **增量汇总**:每个 dataset/seed 完成后调 `summarize_input_ablation.py` 或 `summarize_depth_ablation.py` 刷新 `all_metrics.csv`、`summary.csv`/`depth_summary.csv`、`paired_deltas.csv`/`paired_depth_deltas.csv`、`depth_comparison.md` 与深度对比图(PNG/PDF/SVG,对数轴);批末校验期望 run 数。
 - **`run_knn_eball_tolerant.sh`**:`set -uo pipefail`(不 -e),单数据集失败记入 `failed_runs.txt` 继续跑;存在原因就是地标架构遇 clusters E-ball 不连通会崩(每个地标批次的 failed_runs.txt 恰好是 5 行 `[seed] clusters`)。
 
-### 4.2 五方法配对批 `tools/run_recovery_comparison.py`
+### 4.2 五方法配对批 `task/geoand/scripts/run_recovery_comparison.py`
 
 协议常量 `PROTOCOL='structural5_lr002_v2'`;`geoand/compare_recovery.py` 每个 dataset×seed 只构建一次数据/图/划分,**五方法(uniform, bc_skip, gat, proposed, gin)共享同一批张量**,每方法训练前重置同 seed。
 
@@ -186,9 +186,9 @@ data.x = [ int(无向平均度), n, zscore(谱得分), zscore(度/均值), zscor
 - **resume**:`--resume` 要求协议/数据集/种子列表完全一致;complete 的 case 跳过,不完整的归档到 `incomplete_attempts/`,并冻结新源码修订到 `revisions/`;
 - **unsupported 机制**:bc_skip 遇非连通图写 `unsupported.json` 后跳过该法,其余方法照跑;最终状态 `complete_with_unsupported (540 completed, 10 unsupported)`,完成校验 `completed + unsupported == 550`。
 
-### 4.3 源码快照 `tools/snapshot_experiment.py`
+### 4.3 源码快照 `task/geoand/scripts/snapshot_experiment.py`
 
-拷贝 README、run_knn_eball.sh、`geoand/*.py`、`geoand/*.data`、`tools/*.py`、`tests/*.py`、`configs/*.yaml`、`docs/*.md` 及绘图字体到 `<批>/source_snapshot/`,写 `experiment_manifest.json`(逐文件 sha256、Python 版本 3.12.14、CUDA_VISIBLE_DEVICES、完整包环境)。目的:历史批次不受仓库后续修改影响,可独立复跑。
+拷贝 README、run_knn_eball.sh、`geoand/*.py`、`geoand/*.data`、`task/geoand/scripts/*.py`、`tests/*.py`、`configs/*.yaml`、`docs/*.md` 及绘图字体到 `<批>/source_snapshot/`,写 `experiment_manifest.json`(逐文件 sha256、Python 版本 3.12.14、CUDA_VISIBLE_DEVICES、完整包环境)。目的:历史批次不受仓库后续修改影响,可独立复跑。
 
 ### 4.4 `metrics.csv` schema(主线 24+ 列,核心列)
 
@@ -216,7 +216,7 @@ data.x = [ int(无向平均度), n, zscore(谱得分), zscore(度/均值), zscor
 | 2026-09-20     | **`recovery_structural5_lr002_20260920_174242`(最终五方法批)**                                                                                         | 540+10      | **bc_skip 20/20 可用条件绝对最优**;uniform 第二;GAT/GIN 失败                                                        |
 | 2026-09-24     | commit`feat: complete backbone`,整理为 geo-and;**删除 geometry_task 子包**(机制验证,当时 10/108 未完成;代码可从 git `0d97111` 恢复,outputs 不可恢复) | —          | 当前状态                                                                                                                  |
 
-**未完成/无结果**:渗流实验(`run_percolation_moon.sh`)框架在但 outputs 无任何结果目录,且 `tools/test_percolation.py` 有 `datetime` 未导入的 NameError 隐患(§8.9);2026-09-28 重构时连脚本一并删除(git 历史可恢复)。
+**未完成/无结果**:渗流实验(`run_percolation_moon.sh`)框架在但 outputs 无任何结果目录,且 `task/geoand/scripts/test_percolation.py` 有 `datetime` 未导入的 NameError 隐患(§8.9);2026-09-28 重构时连脚本一并删除(git 历史可恢复)。
 
 ---
 
@@ -228,7 +228,7 @@ data.x = [ int(无向平均度), n, zscore(谱得分), zscore(度/均值), zscor
 
 dG(旧口径)10 数据集:除 scurve2d、clusters、ring 三处 KNN 更好外,**E-ball 普遍更好**(moon 0.0051 vs 0.0864;spiral 1.38 vs 97.21)。完整表见 `README.md:68-79`。此为早期 legacy 模型结果,仅作方向参考。
 
-### 6.2 输入特征消融(`outputs/input_ablation_20260909_193545_*`,330 fits,legacy 3 层)
+### 6.2 输入特征消融(`task/geoand/outputs/input_ablation_20260909_193545_*`,330 fits,legacy 3 层)
 
 5 种子 dG_all 均值(粗体为该行最优;完整 22 行表在该批 `summary.csv`/`comparison.md`):
 
@@ -279,7 +279,7 @@ held-out dG_test 均值±std 代表行(完整 22×8 表在该批 `depth_comparis
 
 固化:`configs/default.yaml` = `configs/depth_dropout.yaml` = uniform / global_local / 3 层 / scale_extra_layers true / dropout 0.3 / dropout_extra_layers true。
 
-### 6.4 主线架构对比批(`outputs/knn_eball_*`,tolerant 协议,均 5 种子 dG_all 均值)
+### 6.4 主线架构对比批(`task/geoand/outputs/knn_eball_*`,tolerant 协议,均 5 种子 dG_all 均值)
 
 | dataset/graph                                        | uniform |      position_mlp |      bc_skip 完整 | bc_skip_main |       pgnn |  pgnn_ones |
 | ---------------------------------------------------- | ------: | ----------------: | ----------------: | -----------: | ---------: | ---------: |
@@ -293,16 +293,16 @@ held-out dG_test 均值±std 代表行(完整 22×8 表在该批 `depth_comparis
 | wave KNN                                             |   11.93 |            0.0951 |  **0.0217** |       0.0458 |       22.2 |       22.2 |
 | adult KNN                                            |  0.0307 |            0.0159 |  **0.0046** |       0.0092 |       1.98 |       1.95 |
 | clusters EBALL                                       |    3.30 |        不连通失败 |        不连通失败 |   不连通失败 | 不连通失败 | 不连通失败 |
-| (完整 22 行见`outputs/model_comparison_final.csv`) |         |                   |                   |              |            |            |
+| (完整 22 行见`task/geoand/outputs/model_comparison_final.csv`) |         |                   |                   |              |            |            |
 
 要点:
 
 - **bc_skip 完整版在 20 个可比条件中 18 个最低**(例外:line EBALL 由 bypass 最低、scurve2d EBALL 由 main_only 最低);
-- `outputs/bc_skip_ablation_summary.csv`:main_only 普遍比完整版差 2–3 倍;bypass_only 与 position_mlp 数值逐位相同(架构数学等价);
+- `task/geoand/outputs/bc_skip_ablation_summary.csv`:main_only 普遍比完整版差 2–3 倍;bypass_only 与 position_mlp 数值逐位相同(架构数学等价);
 - 官方 P-GNN 在该 dG 协议下全面最差(4,902 参数,anchor-set 稀疏消息对稠密重建不利);pgnn(structural 输入)普遍好于 pgnn_ones;
 - 复现校验(`rerun_20260917/`):uniform 同配置两批相对差 2.5–16%;bc_skip 两批差 0.02%(更稳定)。
 
-### 6.5 核心实验一:五方法几何恢复最终对比(`outputs/recovery_structural5_lr002_20260920_174242`,协议 `structural5_lr002_v2`)
+### 6.5 核心实验一:五方法几何恢复最终对比(`task/geoand/outputs/recovery_structural5_lr002_20260920_174242`,协议 `structural5_lr002_v2`)
 
 > 可视化已生成:`<批>/reconstruction_comparison/seed0/`(51 个文件,每数据集 EBALL/KNN 行 × GT/Uniform/BCSkip/GAT/Proposed/GIN 列,shared/full 两种视图,PNG+PDF+HTML 索引,`metric_verification.csv` 复核 dG)。
 
@@ -349,11 +349,11 @@ held-out dG_test 均值±std 代表行(完整 22×8 表在该批 `depth_comparis
 - **GAT/GIN 在该协议下失败**:GAT 多在 1–900;GIN 数值发散至 1e3–1e10(std 常大于 mean,seed 间发散程度差异巨大)——固定 5 维输入 + 100 步 + 小权重初始化下远未收敛;
 - 与旧批(`recovery_comparison_20260918`,lr=.001+随机标识)对比见批内 `comparison_to_previous.csv`:uniform/bc_skip/proposed 几乎不变(比值≈1),GAT/GIN 换固定 5 维输入后互有大幅涨跌。
 
-**可视化**:`tools/visualize_recovery_comparison.py <批> --seed 0` → `<批>/reconstruction_comparison/seed0/`(每数据集 EBALL/KNN 行 × GT/五方法列,PNG+PDF+HTML 索引;shared 视图用 GT 中心 97% 子集,full 视图全节点;`metric_verification.csv` 重算并核对 all/test dG,不匹配即抛错)。
+**可视化**:`task/geoand/scripts/visualize_recovery_comparison.py <批> --seed 0` → `<批>/reconstruction_comparison/seed0/`(每数据集 EBALL/KNN 行 × GT/五方法列,PNG+PDF+HTML 索引;shared 视图用 GT 中心 97% 子集,full 视图全节点;`metric_verification.csv` 重算并核对 all/test dG,不匹配即抛错)。
 
 ### 6.6 核心实验二:downstream_task 最终对比(bce400 协议)
 
-**最终表**(tuned 探针测试 Accuracy %,3 种子均值±样本 std;来源:`downstream_task/outputs/baselines_bce400_20260918/REPORT.md` tuned 表 + `pgnn_bce400_20260920/REPORT.md` 的 `pgnn_native_edge_e400` 行,ICML 行两批一致为核验复用):
+**最终表**(tuned 探针测试 Accuracy %,3 种子均值±样本 std;来源:`task/downstream_task/outputs/baselines_bce400_20260918/REPORT.md` tuned 表 + `pgnn_bce400_20260920/REPORT.md` 的 `pgnn_native_edge_e400` 行,ICML 行两批一致为核验复用):
 
 | Method                 |                    Cora |                CiteSeer |                  PubMed |            Amazon Photo |
 | ---------------------- | ----------------------: | ----------------------: | ----------------------: | ----------------------: |
@@ -385,7 +385,7 @@ held-out dG_test 均值±std 代表行(完整 22×8 表在该批 `depth_comparis
 
 #### 演化历史(支撑实验,非最终口径)
 
-**(a) 基线轮(`outputs/verification_cuda`,108/108;该批 2026-09-28 删除,结论数值见本节;lr=.002/100 轮 + 边 BCE)**:
+**(a) 基线轮(`task/geoand/outputs/verification_cuda`,108/108;该批 2026-09-28 删除,结论数值见本节;lr=.002/100 轮 + 边 BCE)**:
 
 | 方法                       |                  Cora |              CiteSeer |             PubMed |              Photo |
 | -------------------------- | --------------------: | --------------------: | -----------------: | -----------------: |
@@ -400,7 +400,7 @@ held-out dG_test 均值±std 代表行(完整 22×8 表在该批 `depth_comparis
 
 → 学习编码器全败给 ICML2023 构造式恢复,触发改进轮。
 
-**(b) A/B/C 第一轮(`outputs/abc_round1_20260915`,144/144;该批 2026-09-28 删除,结论数值保留于 `downstream_task/IMPROVEMENT_RESULTS.md`;lr=.002/100 轮,边+游走目标)**:
+**(b) A/B/C 第一轮(`task/geoand/outputs/abc_round1_20260915`,144/144;该批 2026-09-28 删除,结论数值保留于 `task/downstream_task/IMPROVEMENT_RESULTS.md`;lr=.002/100 轮,边+游走目标)**:
 
 | 方法           |        Cora |    CiteSeer |      PubMed |       Photo |
 | -------------- | ----------: | ----------: | ----------: | ----------: |
@@ -411,7 +411,7 @@ held-out dG_test 均值±std 代表行(完整 22×8 表在该批 `depth_comparis
 
 B−旧Ours = +15.6/+22.6/+10.2/+2.3(12/12 胜);BC−B = +8.2/+1.7/+4.3/+2.6;BC−ICML = −9.1/−10.3/+0.3/−8.0(仅 PubMed 均值微正,2/3 种子,不可宣称超越)。
 
-**(c) BC 第二轮(`outputs/bc_round2_20260915`,180/180,过 audit;lr=.002,边+游走目标,checkpoints 100/200 轮)**:
+**(c) BC 第二轮(`task/geoand/outputs/bc_round2_20260915`,180/180,过 audit;lr=.002,边+游走目标,checkpoints 100/200 轮)**:
 
 | 方法(200 轮)                   |                  Cora |              CiteSeer |                PubMed |                 Photo |
 | ------------------------------ | --------------------: | --------------------: | --------------------: | --------------------: |
@@ -426,13 +426,13 @@ B−旧Ours = +15.6/+22.6/+10.2/+2.3(12/12 胜);BC−B = +8.2/+1.7/+4.3/+2.6;BC�
 - bc_skip(200) 对 ICML 逐种子差:Cora +4.08(3/3 胜)、CiteSeer −1.31(0/3)、PubMed +6.83(3/3)、Photo +11.86(3/3);
 - 预算控制证明不只是多训:skip100−BC100 = +10.5/+6.4/+5.5/+11.7,位置直连在两个预算下均 12/12 优于原 BC;
 - 机制:距离重构与 VICReg 式正则无一致收益;缩放分支非全部来源;选择规则(预声明、仅验证集)选位置直连;
-- 审计(`tools/audit_bc_optimization.py`):180/180、与第一轮逐位一致、探针 720 组重算一致。
+- 审计(`task/geoand/scripts/audit_bc_optimization.py`):180/180、与第一轮逐位一致、探针 720 组重算一致。
 
 **(d) 协议定型轮**:P-GNN 对照(96/96,lr=.002/200);精简消融(168/168,六组选 `position_only` 17,416 参数,验证差 −0.43pp 在容差内);`edge_bce_tuning_20260917` 扫 lr×轮数定出 **lr=.004/400 纯边 BCE**(去掉游走目标);`baselines_bce400_20260918` 七种基线同预算重训、`pgnn_bce400_20260920` 加 P-GNN —— 二者合并即上面的最终表。
 
 ### 6.7 渗流实验(框架在、无结果)
 
-`run_percolation_moon.sh` + `tools/test_percolation.py`:moon 上扫 E-ball 百分位 p∈[0.1,30] 步长 0.1,记录 LCC ratio/平均度/dG 的关系。**outputs 无任何结果目录**;脚本有 `datetime` 未导入 bug 与 caffeinate/tmux(macOS 遗留)依赖,2026-09-28 已连同脚本删除(git 历史可恢复)。
+`run_percolation_moon.sh` + `task/geoand/scripts/test_percolation.py`:moon 上扫 E-ball 百分位 p∈[0.1,30] 步长 0.1,记录 LCC ratio/平均度/dG 的关系。**outputs 无任何结果目录**;脚本有 `datetime` 未导入 bug 与 caffeinate/tmux(macOS 遗留)依赖,2026-09-28 已连同脚本删除(git 历史可恢复)。
 
 ---
 
@@ -452,13 +452,13 @@ uv venv --python 3.12 && uv pip install -r requirements.txt && source .venv/bin/
 
 ```bash
 # 当前默认(uniform 3 层,moon)
-.venv/bin/python geoand/main.py --config configs/default.yaml
+.venv/bin/python geoand/cli.py --config configs/default.yaml
 
 # 单数据集指定 K 与 seed
-.venv/bin/python geoand/main.py --dataset moon --K 900 --seed 0
+.venv/bin/python geoand/cli.py --dataset moon --K 900 --seed 0
 
 # bc_skip / 消融变体 / 基线(configs/{bc_skip,bc_skip_main,bc_skip_bypass,position_mlp,pgnn,pgnn_ones,gat,gin,proposed}.yaml)
-.venv/bin/python geoand/main.py --config configs/bc_skip.yaml --no-viz
+.venv/bin/python geoand/cli.py --config configs/bc_skip.yaml --no-viz
 ```
 
 **标准批(11×5×2)**:
@@ -477,29 +477,29 @@ bash run_knn_eball_tolerant.sh configs/bc_skip.yaml 0 1 2 3 4
 **五方法配对批(550 fits,最终结果)**:
 
 ```bash
-.venv/bin/python tools/run_recovery_comparison.py --gpu 1
-.venv/bin/python tools/run_recovery_comparison.py --gpu 1 --seeds 0 --datasets moon   # 子集
-.venv/bin/python tools/run_recovery_comparison.py --output outputs/YOUR_BATCH --summarize-only  # 只刷汇总
-.venv/bin/python tools/run_recovery_comparison.py --output outputs/YOUR_BATCH --resume           # 断点续跑
-.venv/bin/python tools/visualize_recovery_comparison.py outputs/recovery_structural5_lr002_20260920_174242 --seed 0
+.venv/bin/python task/geoand/scripts/run_recovery_comparison.py --gpu 1
+.venv/bin/python task/geoand/scripts/run_recovery_comparison.py --gpu 1 --seeds 0 --datasets moon   # 子集
+.venv/bin/python task/geoand/scripts/run_recovery_comparison.py --output task/geoand/outputs/YOUR_BATCH --summarize-only  # 只刷汇总
+.venv/bin/python task/geoand/scripts/run_recovery_comparison.py --output task/geoand/outputs/YOUR_BATCH --resume           # 断点续跑
+.venv/bin/python task/geoand/scripts/visualize_recovery_comparison.py task/geoand/outputs/recovery_structural5_lr002_20260920_174242 --seed 0
 ```
 
 **downstream_task**:
 
 ```bash
-.venv/bin/python downstream_task/prepare_data.py --datasets Cora CiteSeer PubMed Photo --reference
-.venv/bin/python downstream_task/run.py --datasets Cora CiteSeer PubMed Photo --seeds 0 1 2 --epochs 100 --jobs 3 --threads 1 --output downstream_task/outputs/verification
-DOWNSTREAM_GPU=3 bash downstream_task/run_cuda.sh --datasets ... --output downstream_task/outputs/verification_cuda
-.venv/bin/python -B downstream_task/run_improvements.py --output downstream_task/outputs/abc_round1_20260915 --detach
-.venv/bin/python -B downstream_task/run_bc_optimization.py --output downstream_task/outputs/bc_round2_20260915 --detach
-OMP_NUM_THREADS=1 .venv/bin/python -B tools/audit_bc_optimization.py downstream_task/outputs/bc_round2_20260915 --save
+.venv/bin/python task/downstream_task/prepare_data.py --datasets Cora CiteSeer PubMed Photo --reference
+.venv/bin/python task/downstream_task/run.py --datasets Cora CiteSeer PubMed Photo --seeds 0 1 2 --epochs 100 --jobs 3 --threads 1 --output task/downstream_task/outputs/verification
+DOWNSTREAM_GPU=3 bash task/downstream_task/run_cuda.sh --datasets ... --output task/downstream_task/outputs/verification_cuda
+.venv/bin/python -B task/downstream_task/run_improvements.py --output task/downstream_task/outputs/abc_round1_20260915 --detach
+.venv/bin/python -B task/downstream_task/run_bc_optimization.py --output task/downstream_task/outputs/bc_round2_20260915 --detach
+OMP_NUM_THREADS=1 .venv/bin/python -B task/geoand/scripts/audit_bc_optimization.py task/downstream_task/outputs/bc_round2_20260915 --save
 ```
 
 **摘要刷新**:
 
 ```bash
-.venv/bin/python tools/summarize_input_ablation.py outputs/YOUR_INPUT_BATCH
-.venv/bin/python tools/summarize_depth_ablation.py outputs/YOUR_DEPTH_BATCH --depths 1 2 3 4 5 [--reference-dir outputs/PREV]
+.venv/bin/python task/geoand/scripts/summarize_input_ablation.py task/geoand/outputs/YOUR_INPUT_BATCH
+.venv/bin/python task/geoand/scripts/summarize_depth_ablation.py task/geoand/outputs/YOUR_DEPTH_BATCH --depths 1 2 3 4 5 [--reference-dir task/geoand/outputs/PREV]
 ```
 
 ---
@@ -514,12 +514,12 @@ OMP_NUM_THREADS=1 .venv/bin/python -B tools/audit_bc_optimization.py downstream_
 6. **批产物依赖冻结快照**:历史批次用 `<批>/source_snapshot/` 与 `batch_config.yaml` 运行,改仓库代码**不影响**历史批复跑;同理,复现历史数字要用批内快照,而不是当前 HEAD。
 7. **log1p 不一致**:BCSkip forward 对 2 个全局计数列 log1p;uniform/GAT/GIN 吃原始计数;P-GNN(structural)在组装时 log1p。比较输入口径时务必核对。
 8. **"BC" 不是介数中心性**:downstream 的 B/C/BC = 方案 B(地标位置输入)+ 方案 C(多跳游走目标)。
-9. **`tools/test_percolation.py` 有 bug**:`datetime` 未导入,首轮写 JSON 即 NameError;且依赖 macOS 的 caffeicate/tmux。渗流实验无任何已保存结果。2026-09-28 重构:两文件已删除。
+9. **`task/geoand/scripts/test_percolation.py` 有 bug**:`datetime` 未导入,首轮写 JSON 即 NameError;且依赖 macOS 的 caffeicate/tmux。渗流实验无任何已保存结果。2026-09-28 重构:两文件已删除。
 10. **命名规范(2026-09-28 起统一)**:内部键/CLI 值保持不变(`uniform`/`bc_skip`/`legacy`…,历史批次与 metrics.csv 均按内部键记录);报告、图表、文档中的展示名统一为下表。downstream 的 `ours`=SimpleScale 移植、`ours_uniform3`=Scale-GNN 3 层移植、`edge_lr004`=GeoAnD;`spectral score`(`pr`)不是标准 PageRank。
-11. **adult 与 downstream_task 无关**:`geoand/data/adult.data` 只被主线 `generate_adult` 使用(早期草稿 `tools/semi_adult.py` 已于 2026-09-28 删除);downstream 用的是 Cora/CiteSeer/PubMed/Photo。
+11. **adult 与 downstream_task 无关**:`geoand/data/adult.data` 只被主线 `generate_adult` 使用(早期草稿 `task/geoand/scripts/semi_adult.py` 已于 2026-09-28 删除);downstream 用的是 Cora/CiteSeer/PubMed/Photo。
 12. **同分钟目录冲突**:批/数据集目录名含分钟级时间戳,冲突时加 `_2`、`_3` 后缀,旧结果永不覆盖。
 13. **GPU 并行互踩**:2026-09-16 17:53 的 default 批 49/55 失败,疑似与并行的 bc_skip 批抢 GPU;批量调度时避免同卡并行,或用 tolerant 脚本 + failed_runs 审计。
-14. **geometry_task 已删除**(2026-09-24):机制验证子包,删除前 CUDA 批仅 10/108。如需重做该实验,代码与协议在 git commit `0d97111`(`git checkout 0d97111 -- geometry_task/`);outputs/ 未被 git 跟踪,已不可恢复。
+14. **geometry_task 已删除**(2026-09-24):机制验证子包,删除前 CUDA 批仅 10/108。如需重做该实验,代码与协议在 git commit `0d97111`(`git checkout 0d97111 -- geometry_task/`);task/geoand/outputs/ 未被 git 跟踪,已不可恢复。
 
 ---
 
@@ -527,19 +527,19 @@ OMP_NUM_THREADS=1 .venv/bin/python -B tools/audit_bc_optimization.py downstream_
 
 | 数字                                    | 文件                                                                                                                                                    |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 五方法最终对比(dG_test 均值表)          | `outputs/recovery_structural5_lr002_20260920_174242/comparison.md`、`summary.csv`                                                                   |
+| 五方法最终对比(dG_test 均值表)          | `task/geoand/outputs/recovery_structural5_lr002_20260920_174242/comparison.md`、`summary.csv`                                                                   |
 | 五方法配对差/逐 case 胜率               | 同上批`paired_deltas.csv`、`all_metrics.csv`                                                                                                        |
 | 五方法重建图与度量复核                  | 同上批`reconstruction_comparison/seed0/`(含 `metric_verification.csv`)                                                                              |
-| 输入消融全表                            | `outputs/input_ablation_20260909_193545_*/summary.csv`、`comparison.md`                                                                             |
-| 深度消融三批全表                        | `outputs/depth_{ablation,scaled,uniform}_*/depth_comparison.md`、`depth_summary.csv`                                                                |
+| 输入消融全表                            | `task/geoand/outputs/input_ablation_20260909_193545_*/summary.csv`、`comparison.md`                                                                             |
+| 深度消融三批全表                        | `task/geoand/outputs/depth_{ablation,scaled,uniform}_*/depth_comparison.md`、`depth_summary.csv`                                                                |
 | uniform 3 层选型依据                    | `docs/final_3layer_config.md`、`docs/depth_dropout_plan.md`                                                                                         |
-| 主线架构对比(bc_skip/pgnn/position_mlp) | `outputs/model_comparison_final.csv`(交叉验证表)、`outputs/bc_skip_ablation_summary.csv`、各 `outputs/knn_eball_*/*/metrics.csv`                  |
-| 复现波动校验                            | `outputs/rerun_20260917/uniform_vs_old.csv`、`bc_skip_vs_old.csv`(由 `tools/compare_batches.py` 生成)                                             |
-| **下游最终表(核心实验二)**        | `downstream_task/outputs/baselines_bce400_20260918/REPORT.md`(tuned 表,9 方法)+ `pgnn_bce400_20260920/REPORT.md`(PGNN 行 `pgnn_native_edge_e400`) |
-| GeoAnD(lr/轮数选择依据)                 | `downstream_task/outputs/edge_bce_tuning_20260917/selection.json`(`selected: edge_lr004_e400`)                                                      |
+| 主线架构对比(bc_skip/pgnn/position_mlp) | `task/geoand/outputs/model_comparison_final.csv`(交叉验证表)、`task/geoand/outputs/bc_skip_ablation_summary.csv`、各 `task/geoand/outputs/knn_eball_*/*/metrics.csv`                  |
+| 复现波动校验                            | `task/geoand/outputs/rerun_20260917/uniform_vs_old.csv`、`bc_skip_vs_old.csv`(由 `task/geoand/scripts/compare_batches.py` 生成)                                             |
+| **下游最终表(核心实验二)**        | `task/downstream_task/outputs/baselines_bce400_20260918/REPORT.md`(tuned 表,9 方法)+ `pgnn_bce400_20260920/REPORT.md`(PGNN 行 `pgnn_native_edge_e400`) |
+| GeoAnD(lr/轮数选择依据)                 | `task/downstream_task/outputs/edge_bce_tuning_20260917/selection.json`(`selected: edge_lr004_e400`)                                                      |
 | 下游基线轮(已删,结论在 §6.6a)          | (原 `verification_cuda/REPORT.md`,2026-09-28 删除)                                                                                |
-| A/B/C 与 BC 第二轮                      | `downstream_task/IMPROVEMENT_RESULTS.md`、`BC_OPTIMIZATION_RESULTS.md`(abc_round1 输出已删;bc_round2 输出保留为 ICML 锚点与审计对象)              |
-| 下游审计                                | `downstream_task/outputs/bc_round2_20260915/audit.json`                                                                                               |
+| A/B/C 与 BC 第二轮                      | `task/downstream_task/IMPROVEMENT_RESULTS.md`、`BC_OPTIMIZATION_RESULTS.md`(abc_round1 输出已删;bc_round2 输出保留为 ICML 锚点与审计对象)              |
+| 下游审计                                | `task/downstream_task/outputs/bc_round2_20260915/audit.json`                                                                                               |
 | 图几何诊断(E-ball/KNN 度数等)           | 五方法批`graph_geometry_diagnostics_seed0.csv`                                                                                                        |
 | 历史 GNN 对比(不可与现行配对)           | `gnnrecover/results.csv`(旧协议批 `recovery_comparison_20260918_163642` 已于 2026-09-28 激进清理删除)                                               |
 | KNN vs E-ball 早期表(旧口径)            | `README.md` Experiment 1                                                                                                                              |
@@ -548,31 +548,41 @@ OMP_NUM_THREADS=1 .venv/bin/python -B tools/audit_bc_optimization.py downstream_
 
 ## 10. 2026-09-28 结构化重构记录
 
-**原则**:仅做文件移动与导入机制替换,未改动任何训练逻辑、超参、随机性处理与协议常量;`downstream_task/` 内部(含其 sys.path 机制与 `data.py` 等 BC/common 源码)保持与历史批次逐字节一致(runner 的 `code_sha256` 冻结校验强制约束)。
+**原则**:仅做文件移动与导入机制替换,未改动任何训练逻辑、超参、随机性处理与协议常量;`task/downstream_task/` 内部(含其 sys.path 机制与 `data.py` 等 BC/common 源码)保持与历史批次逐字节一致(runner 的 `code_sha256` 冻结校验强制约束)。
 
 **路径映射**:
 
 | 旧                                                                       | 新                                                                                  |
 | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| `src/main.py`                                                          | `geoand/main.py`(CLI:`.venv/bin/python -m geoand.main`)                         |
+| `src/main.py`                                                          | `geoand/cli.py`(CLI:`.venv/bin/python -m geoand.main`)                         |
 | `src/compare_recovery.py`                                              | `geoand/compare_recovery.py`(CLI:`.venv/bin/python -m geoand.compare_recovery`) |
-| `src/utils/model.py`                                                   | `geoand/models.py`                                                                |
+| `src/utils/model.py`                                                   | `geoand/models/` 包(第三轮拆分,见 §10.2)                                          |
 | `src/utils/{datasets,position,pgnn,recovery,visualization,logging}.py` | `geoand/` 同名模块                                                                |
 | `src/adult.data`                                                       | `geoand/data/adult.data`                                                          |
 | (新增)                                                                   | `pyproject.toml`(可 `uv pip install -e .`;不安装时从仓库根以 `-m` 运行亦可)   |
 
-**冻结快照机制适配**:`tools/snapshot_experiment.py` 改为冻结 `geoand/`;批处理脚本以 `PYTHONPATH=<批>/source_snapshot python -m geoand.main` 执行冻结代码,与旧行为等价。历史批次的 `source_snapshot/` 不受影响,仍可独立复跑。
+**冻结快照机制适配**:`task/geoand/scripts/snapshot_experiment.py` 改为冻结 `geoand/`;批处理脚本以 `PYTHONPATH=<批>/source_snapshot python -m geoand.main` 执行冻结代码,与旧行为等价。历史批次的 `source_snapshot/` 不受影响,仍可独立复跑。
 
-**同步删除**(git 历史可恢复):`geometry_task/`、渗流脚本、`tools/{semi_adult,feature_analysis}.py`、`docs/*.orig` 与 4 个输出不存在的 render 脚本、`downstream_task/reference/`;outputs 激进清理见 §5/§9 注记。
+**同步删除**(git 历史可恢复):`geometry_task/`、渗流脚本、`task/geoand/scripts/{semi_adult,feature_analysis}.py`、`docs/*.orig` 与 4 个输出不存在的 render 脚本、`task/downstream_task/reference/`;outputs 激进清理见 §5/§9 注记。
 
 **重构后验证**(2026-09-28,详见 `reproduction/README.md`):单元测试 64/64;产物审计重算 1,080 个 dG 与 120 份分类预测,与冻结参考表(`reproduction/reference_audit_20260928/`)逐项一致;几何冒烟(moon,n=100,K=12,30 地标,2 轮)10/10;下游冒烟(Cora seed0,GeoAnD,2 轮)审计通过。
 
 ### 10.1 2026-09-28 下游重构（第二轮）
 
-**范围**:删除探索性实验组子包 `downstream_task/{pgnn_comparison,simplification}/`（git 历史可恢复）与其 outputs,及 `abc_round1_20260915`、`verification_cuda` 输出;保留引用链四批 `bc_round2_20260915`（ICML 锚点,edge 阶段默认 reference）→ `edge_bce_tuning_20260917` → `baselines_bce400_20260918` → `pgnn_bce400_20260920`（核心2+审计）。outputs 由 1.2G 减至 545M。
+**范围**:删除探索性实验组子包 `task/downstream_task/{pgnn_comparison,simplification}/`（git 历史可恢复）与其 outputs,及 `abc_round1_20260915`、`verification_cuda` 输出;保留引用链四批 `bc_round2_20260915`（ICML 锚点,edge 阶段默认 reference）→ `edge_bce_tuning_20260917` → `baselines_bce400_20260918` → `pgnn_bce400_20260920`（核心2+审计）。outputs 由 1.2G 减至 545M。
 
 **oracle 迁移**:两个保留链子包的先例回归测试依赖被删子包——`simplification/core.py` → `edge_bce_tuning/historical_core.py`、`pgnn_comparison/core.py` → `pgnn_bce400/old_pgnn_core.py`,消费方测试路径同步更新。根目录 `*.py` 全部未动,`code_sha256` 冻结校验（16c94b2e…）保持不变。
 
-**冻结文件遗留**:`downstream_task/test_protocol.py` 属冻结范围,其两个移植精确性测试仍加载重构前 `src/utils/model.py` 路径（必错）;等价测试已迁至 `port_checks/test_port_exactness.py`（加载 `geoand/models.py`,2/2 通过）。`reference/` 钉定作者代码经 `prepare_data.py --reference` 重新下载并入库（28K）,冻结的 provenance 存在性测试恢复通过。
+**冻结文件遗留**:`task/downstream_task/test_protocol.py` 属冻结范围,其两个移植精确性测试仍加载重构前 `src/utils/model.py` 路径（必错）;等价测试已迁至 `port_checks/test_port_exactness.py`（加载 `geoand/models` 包,2/2 通过）。`reference/` 钉定作者代码经 `prepare_data.py --reference` 重新下载并入库（28K）,冻结的 provenance 存在性测试恢复通过。
 
 **链复现验证（2026-09-28,Cora seed0,e400,三阶段全真预算）**:GeoAnD 重训（val_acc=0.7211,含 ICML 参照复用与冻结校验）→ 7 基线（9/9 审计通过）→ 原生 P-GNN;产物审计 1,080 dG + 120 预测与冻结参考表一致。
+
+### 10.2 2026-09-28 目录结构重组(第三轮)
+
+**布局**:两任务归入 `task/` —— `task/geoand/`(cli.py + models/ + training/ + evaluation/ + visualization/ + runtime/ + data/ + scripts/ + docs/ + tests/ + outputs/)与 `task/downstream_task/`(整体搬移,内部结构不变);根目录保留 pyproject.toml、README、configs/、gnnrecover/(溯源)、reproduction/(跨任务复现层)。
+
+**geoand 拆分映射**(行为保持,仅移动/拆分):`main.py` → `cli.py`(参数与分发)+ `training/data.py`(图构建与特征)+ `training/loop.py`(三种训练循环);`models.py` → `models/{simple_scale,uniform_scale,position_mlp,bc_skip,pgnn,baselines}.py`(`Net/MLP/GraphSAGE/reconstruct` 四个死定义未迁移,git 历史可恢复);`recovery.py` → `models/baselines.py`(GAT/GIN/Net)+ `training/recovery.py`(Proposed 与训练);`position.py`+`stationary` → `training/features.py`;`dG` → `evaluation/metrics.py`;`moon` → `data/datasets.py`;`visualization.py` → `visualization/plots.py`+`runtime/process.py`;`logging.py` → `runtime/logging.py`(共享 logger 注入点);种子/设备 → `runtime/env.py`;快照 → `runtime/snapshot.py`。CLI 统一为 `python -m geoand.cli`(含 console script `geoand`);`compare_recovery` 协议与入口不变。
+
+**冻结与复现不变量**:下游 `code_sha256`(16c94b2e…)不变(哈希只含文件名+字节,整目录搬移无影响);`port_checks` 改为导入 `geoand.models` 包;快照冻结改为 `task/geoand/**`;批处理脚本以 `PYTHONPATH=<快照>/task python -m geoand.cli` 执行冻结代码;默认 outputs 根改为 `task/geoand/outputs/`。
+
+**本轮验证**(2026-09-28):单元测试 64/64;下游 code_hash 不变;快照冻结 374 文件且可从快照导入;run_knn_eball/schedule_core 干跑正常;产物审计 1,080 dG + 120 预测与冻结参考表逐行一致;几何冒烟(moon n=100 K=12 2 轮)10/10 且数值与上一布局逐位一致;下游三阶段 e400 链(Cora seed0)复跑通过。

@@ -2,8 +2,8 @@ import sys
 import os
 import argparse
 import csv
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from geoand.datasets import get_dataset_by_name
+sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'task'))
+from geoand.data.datasets import get_dataset_by_name
 
 import numpy as np
 from sklearn.metrics import pairwise_distances
