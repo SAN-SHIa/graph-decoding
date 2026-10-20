@@ -1,0 +1,16 @@
+{
+  "question": "Which square-root or power-law anchor budgets provide observed validation gains at lower cost?",
+  "renderer": "Matplotlib scientific standalone PNG/PDF/SVG",
+  "family": "labeled empirical Pareto scatter; no nominated fixed-count baseline",
+  "policies": "ceil(c*sqrt(N)), c=1,5,10,15,20,25,30; ceil(N^a), a=3/5,2/3,3/4,4/5,5/6,9/10; capped at N",
+  "data_grain": "Downstream: thirteen rules over four datasets with three seeds. Geometry: thirteen rules over twenty valid dataset/graph conditions with three seeds; disconnected clusters are excluded and recorded.",
+  "metrics": "Downstream validation Accuracy and Macro-F1, four datasets equally weighted. Geometry validation dG divided by the within-condition geometric mean across all thirteen rules, then geometrically averaged across twenty conditions.",
+  "costs": "Mean actual anchors and summed float32 positional-array payload, sum(N*m*4)/2^20 MiB. Neither measures training time or peak GPU memory.",
+  "pareto": "No other observed rule has lower-or-equal cost and better-or-equal validation utility, with one strict improvement. This is dominance of sample means, not statistical dominance.",
+  "palette": "One blue root #2563A6 for frontier, neutral grey #929AA3 for dominated points, common ink #25313D for all labels. Marker type also encodes state.",
+  "neutrality": "Every rule appears with the same label size/color. No recommendation rings, reference fixed counts, nominated knees or test-selected highlights. A star only denotes the highest observed validation mean.",
+  "uncertainty": "Dataset facets show three-seed sample SD, not confidence intervals. Aggregate panels show means only.",
+  "qa": "Recompute downstream aggregates from seed rows, verify reference control replay and numerical audits, compare geometry aggregate ranking to source selection, verify source hashes and Pareto invariants, inspect all PNG families and label overlap records.",
+  "limits": "Exploratory candidates added after previous results; fixed label split; only three seeds. Anchor count changes projection capacity and initialization. Cached graph/feature preprocessing and shared GPUs prevent rigorous runtime comparison.",
+  "exports": ["downstream_pareto", "downstream_cost", "downstream_by_dataset", "anchor_pareto_overview"]
+}

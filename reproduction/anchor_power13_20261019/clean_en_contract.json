@@ -1,0 +1,14 @@
+{
+  "request": "Increasing horizontal ticks from left to right; distinct colors for all thirteen rules; English only; remove footer notes and prose titles, keeping essential configuration; reduce clutter.",
+  "renderer": "Matplotlib standalone scientific PNG/PDF/SVG plus five-page PDF",
+  "family": "color-coded Pareto scatter, no in-plot label boxes or leader lines",
+  "population": "One aggregate geometry figure and four independent downstream dataset figures. All thirteen rules in each figure.",
+  "x_axis": "Actual anchor count per downstream dataset; mean actual anchor count across twenty geometry graph conditions. Logarithmic, strictly increasing from left to right.",
+  "y_axis": "Existing validation metrics unchanged. Geometry retains inverted normalized validation dG axis; downstream uses mean validation Accuracy and sample SD over three seeds.",
+  "labels": "English axis labels and a single essential configuration line. Right-side legend with complete rounded formulas. No point callouts, budget-count subtitles, footer notes, narrative title or recommendation highlight.",
+  "color_policy": "User-requested thirteen-category palette overrides the default two-root cap. Explicit stable color per rule across every panel. Filled circles identify square-root rules and open diamonds identify other power laws, providing a non-color distinction and preserving colors when coordinates nearly coincide. No data jitter.",
+  "frontier": "A thin muted green line joins the same empirical nondominated validation means. The frontier is identified in the side legend and is not used as a nominated optimum.",
+  "qa": "Verify source hashes and unchanged coordinate tables; verify x axes are increasing, all thirteen colors are distinct and consistent, all visible text is English/math, all rules appear in side legends, no figure element clips or overlaps; inspect five PNGs; verify all exports and the combined PDF page count.",
+  "limitations": "Colors alone cannot guarantee accessibility for thirteen categories, so family markers provide an additional cue. Logarithmic spacing changes visual curvature but not dominance. Costs are anchor counts, not measured runtime. Three seeds do not establish significance.",
+  "exports": ["geometry_pareto", "Cora_pareto", "CiteSeer_pareto", "PubMed_pareto", "Photo_pareto"]
+}

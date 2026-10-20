@@ -1,0 +1,1082 @@
+[
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/adult/seed0/EBALL/positions.pt",
+    "old_file_sha256": "7d253b4f2cf2b0b10e86b8335a2b931bd0d0f068465d541c6946c357f0bbb2ae",
+    "new_file_sha256": "fe96e0fa071af7180f45432b703cdff8a117f385a0f86a8de8ef08f829cdc66e",
+    "tensor_sha256": "d2e253d6f30776523432d663396a1f241f2955369ec350cb10c1c50cb789dfbf",
+    "old_bytes": 14911671,
+    "new_bytes": 5787090,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/adult/seed0/KNN/positions.pt",
+    "old_file_sha256": "16f68f4daee92e7671a24c82895ac2d4f03dd06b324f8c558147c5177659de4d",
+    "new_file_sha256": "b2f23c5fc8c7dff36ef2c867c605962fa92287b3509398fe88a8c98b4e20d3b5",
+    "tensor_sha256": "52cba205251cd1397b9f91b485134066c111223298113bca72a5c554def11546",
+    "old_bytes": 14911671,
+    "new_bytes": 5833439,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/adult/seed1/EBALL/positions.pt",
+    "old_file_sha256": "89db1c03d9b88f0a26ba1935c36ff6850e39535833d24577fad826b551b8479d",
+    "new_file_sha256": "846c4ab0269b6c1c9f2c337be3bc3aa59b58edc8fbcd43be42cd76a97a31a947",
+    "tensor_sha256": "773f9f1721f820a03b255fb7b3191f4c52a655947149d5c7a71f26b29b495ca2",
+    "old_bytes": 14911671,
+    "new_bytes": 5802156,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/adult/seed1/KNN/positions.pt",
+    "old_file_sha256": "fb4c3e3671612dbbcbe77e776b055bd238fdc294f425500f257638257bfd9bf9",
+    "new_file_sha256": "b5c68c433a3076361d9f275cbddbadeb3970ecf5a5cc6045223c86313653478e",
+    "tensor_sha256": "51bb29a2883091b78dad764b0ca99235d7d2c3e05da999aaa2a435520b4ba38c",
+    "old_bytes": 14911671,
+    "new_bytes": 5879109,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/adult/seed2/EBALL/positions.pt",
+    "old_file_sha256": "b052ea97204423f0fa8c854ee020841bc335fd241e5248bef3be77397e48d793",
+    "new_file_sha256": "e4ccaae372a06e59ad6a065b3a9d43a9f463ea099082d00881991df436caf85f",
+    "tensor_sha256": "e3833b6965dfd0846f095892f7c8c6562506c92b46850ea1d799e7a1bd9e899c",
+    "old_bytes": 14911671,
+    "new_bytes": 5797581,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/adult/seed2/KNN/positions.pt",
+    "old_file_sha256": "8318493076e1b528e29248284a0fbd85f743946d5ed54bb89afe75b85b418060",
+    "new_file_sha256": "6bf725e6853df1c88a6f40a189e42905b6b020b727a1c456bb6e7e8889a119e0",
+    "tensor_sha256": "7d6d468c3d76c2ed3b0c8ac6ff90529bfbc9df7415e434497d21be37d8ac6911",
+    "old_bytes": 14911671,
+    "new_bytes": 5862892,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/circles/seed0/EBALL/positions.pt",
+    "old_file_sha256": "4f64dce234756150dcdace38093cb34eab572c8d21210abd95791313dfca387c",
+    "new_file_sha256": "c033caa721e2ab11acb70d64e8d0c16a953a8ad163bb1bfaa7ec00e9cbd75e1f",
+    "tensor_sha256": "d30ff3254debc5e082b52a5c1505df55326bc772e2d398ca244d96f53ddc92e1",
+    "old_bytes": 42681591,
+    "new_bytes": 24525465,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/circles/seed0/KNN/positions.pt",
+    "old_file_sha256": "5b1f01ad8fdcf8bfe51f4d0d1e4d555d2cb8a583e23bcb55ba64dfc7dcebad4c",
+    "new_file_sha256": "a59ed7f6179de9afd0e5b3af2b504c74f639fd9b0fd9c4609dae417620cf97f6",
+    "tensor_sha256": "2192d0f8ae8271eaa76e50eace63e0aee441cc72b718a7cff7f4366d28714423",
+    "old_bytes": 42681591,
+    "new_bytes": 25551887,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/circles/seed1/EBALL/positions.pt",
+    "old_file_sha256": "f6b2f01e19fde6043aaa7f82ac086bd07d3233a5d26e2f4199d0a2246e0818c1",
+    "new_file_sha256": "91b5c4da7c20dd3047e9ea14c640d7f8ee839a778858e5f6a8b3b5f5b7f3b4a9",
+    "tensor_sha256": "070ebf17ebfa5d61f504f76e42867c6989cef564955e55e90bb7ee46bf4ebde4",
+    "old_bytes": 42681591,
+    "new_bytes": 24503667,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/circles/seed1/KNN/positions.pt",
+    "old_file_sha256": "471fdc4c28e81441c42767e2ab58a581359b224e81c48d83425938abe5c25c05",
+    "new_file_sha256": "c586fec4d460c32c04ef5868351b785f17a05d3d87c0aa7635965c498fbb8608",
+    "tensor_sha256": "fea1e1fd074f13049bcec4977f71d154b140ec5f2ed23e908ecfef8aa95bdca6",
+    "old_bytes": 42681591,
+    "new_bytes": 25547146,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/circles/seed2/EBALL/positions.pt",
+    "old_file_sha256": "dfca539e2c6a04722c185a52c8e5e61e4f8bda22bc9ae68d9f963126cf7c5477",
+    "new_file_sha256": "0e2591af9f0e09efe0b4902ecad0757431b5b61af0b0edd71d17e55f6cc5d96a",
+    "tensor_sha256": "6f3d64ae5c5043e9ca5f34984a0778758d758dea4be230b724a04ad57ba155e5",
+    "old_bytes": 42681591,
+    "new_bytes": 24566874,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/circles/seed2/KNN/positions.pt",
+    "old_file_sha256": "0cd534e4b6bc1b1c3ee079d0a8f8d04b6f057ce26dfb34282ed282a12e058364",
+    "new_file_sha256": "68e42dfe200aabdde2199ea1fb4f8b732774d96a09ed146449e8d8035bf58170",
+    "tensor_sha256": "0ce29289c9e73250ac39df36059b98c3ebdd0e74763155ba00d55babdc5cde97",
+    "old_bytes": 42681591,
+    "new_bytes": 25553962,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/grid/seed0/EBALL/positions.pt",
+    "old_file_sha256": "a7fafc367391e30caed55979859332d504dd49fb1d280329ac5af3b5043c4e98",
+    "new_file_sha256": "1b59f9bcc9c63b095db29df2cc77c1c630e9ec1619e9bef2df6416f76ce5b701",
+    "tensor_sha256": "841c0fca91fcd893251a7107856e8b1ddb60875f36fcdf9a792783d0888696bb",
+    "old_bytes": 41161591,
+    "new_bytes": 12853137,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/grid/seed0/KNN/positions.pt",
+    "old_file_sha256": "e9974d892629ec79b08f96663830c0b286f4e43a1c109b818466303f351a43fe",
+    "new_file_sha256": "12714bd4746556dc98d36f1779e5a06ecf0b71f69723a7b9f95d99a176ff5171",
+    "tensor_sha256": "34ca2c7fa14acecf33b86c5fb91f8e3f862d68698b03b0e7f6dba756626aabe2",
+    "old_bytes": 41161591,
+    "new_bytes": 11612991,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/grid/seed1/EBALL/positions.pt",
+    "old_file_sha256": "8a9c75a5ba98f70cd02acb8dffe950623e4a66ec6af2a57329998bae3974cb91",
+    "new_file_sha256": "51e84c9bb3db25f7e4557fa2486ab232f8f4c92ea498f58f4f3432cf262f689f",
+    "tensor_sha256": "ac4860487ddb504edef714c01a97b7327bcc55de09f11a24319f0231cf584a23",
+    "old_bytes": 41161591,
+    "new_bytes": 12833738,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/grid/seed1/KNN/positions.pt",
+    "old_file_sha256": "1b3fa6489400416d6fc444d26709b72611ee0766142b9436e7016fadb8d51d53",
+    "new_file_sha256": "33a843f5b85bcb47fc16124e344afbe7c052c671508d7a9b2bcf415ffda21f32",
+    "tensor_sha256": "ca80168ee6c18bcdcafc3ba29e9f308103c6507da69f9fcd486500f415da3d14",
+    "old_bytes": 41161591,
+    "new_bytes": 11696914,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/grid/seed2/EBALL/positions.pt",
+    "old_file_sha256": "1e9d18f799862e7fc4dbc8443b79d69c925b320a79e2b7f922c4fe5061327dd7",
+    "new_file_sha256": "bd5b4359280658b94d4212dd8ffb5f9fd0c6243bc8921c8364ffe57a996d6e51",
+    "tensor_sha256": "038432b38b8bbff8639b454048d8e02beeaaaa2ddfe189775f855b9d3994eb44",
+    "old_bytes": 41161591,
+    "new_bytes": 12865799,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/grid/seed2/KNN/positions.pt",
+    "old_file_sha256": "07f57338aff5b326f093a8b01f7e9beea1339f7f77f4d1febe2fef0ccd9b5fb3",
+    "new_file_sha256": "4d702a1a691083c6838ad789144e4fe569088be859e4d1a8325e8352fccbd5e5",
+    "tensor_sha256": "dd2548d9f3538711e1b196e7e0c6a278cd45a0069cca1b896b8ccef8d11cfce5",
+    "old_bytes": 41161591,
+    "new_bytes": 11675954,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/line/seed0/EBALL/positions.pt",
+    "old_file_sha256": "24dcf5695423fe1fb87cdcd1d57df3c82181cfbcd1be6646b7c18239264da454",
+    "new_file_sha256": "247aea2b45f6dec0ae685b4d92f0d7d3432777d8c0be497a98114bde00e62c93",
+    "tensor_sha256": "ac919b805bdc832b8fa6dc4752f1dca785d759f341dfdeab84dcf217294725bb",
+    "old_bytes": 42681591,
+    "new_bytes": 13565107,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/line/seed0/KNN/positions.pt",
+    "old_file_sha256": "d581df5bd2ee3ca3181d136a93d49849cbd9947276a79dee1250122e96871762",
+    "new_file_sha256": "20b2a79b73ef96d7b3063ac986c6137763a9389ed98acc40bbf1abb646242831",
+    "tensor_sha256": "edaaff7b591284c7efa400946ad903e3daff2fd811a285f60b317887dc1becc5",
+    "old_bytes": 42681591,
+    "new_bytes": 12024588,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/line/seed1/EBALL/positions.pt",
+    "old_file_sha256": "ed4501b65445ae62de11e841e9e5652c0df08305d1a8a1afce4c180fe53349f6",
+    "new_file_sha256": "4aa36bac727b6b35363f51a03b5704d331274018000d7da0e626579ed71c52b6",
+    "tensor_sha256": "0abcf36cb8b0611499205798c85fee7e8af841611a0551f59ce3d225969d5379",
+    "old_bytes": 42681591,
+    "new_bytes": 13537222,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/line/seed1/KNN/positions.pt",
+    "old_file_sha256": "0e187b8e994a212fc52d7a2cafffa2bf358fa508325d3521d10ee76ee5882f87",
+    "new_file_sha256": "63a0753cb25cd5a84a670f7d8028f44b48230a589ff17eb432f5c0575ece012d",
+    "tensor_sha256": "6779ace56ecbe71a5a5d3e7a923106f103d66a15c36073e45887141955a043f9",
+    "old_bytes": 42681591,
+    "new_bytes": 11983925,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/line/seed2/EBALL/positions.pt",
+    "old_file_sha256": "cf0caca39b0ddb0da6e13d07da42daab9f5559124429ad67b7b9bbb1e266aa81",
+    "new_file_sha256": "46a10fb2f3babfefbace6c77bc85a17065bdf0264180a646d67ef2d2f452d720",
+    "tensor_sha256": "f83fec55cf43b59c8c0d10a6e25b3d609c2bdebaed08fc43b3f6112ebd9f95cc",
+    "old_bytes": 42681591,
+    "new_bytes": 13632793,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/line/seed2/KNN/positions.pt",
+    "old_file_sha256": "db5562a51d26da4d77ae6272d802e72154f1891c375c3437a52a2e4bdba5a09d",
+    "new_file_sha256": "d53ca26940a6095c2706ec4eae9ff134c9c7c6f4d288ebd13b5d5ad5243114cb",
+    "tensor_sha256": "cee59f76391195dc23da137d90d03f4fef9feb1a6dd5cd0b664100470aa916c2",
+    "old_bytes": 42681591,
+    "new_bytes": 11955794,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/moon/seed0/EBALL/positions.pt",
+    "old_file_sha256": "0f342dcca526bde28b3469150c059c3c9b035946b0686062f87a067869561186",
+    "new_file_sha256": "4d7bc7c0163cb9cca76f4c71abe108d8da19ec3dcf63a63ede3f9552801c9848",
+    "tensor_sha256": "7dc147325bdb15a0709b88cf2e7f06b35d980e2006693eea3fd79ae793d6eef0",
+    "old_bytes": 42681591,
+    "new_bytes": 21057866,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/moon/seed0/KNN/positions.pt",
+    "old_file_sha256": "6e7ab135f9ff03ddda7ffefe20ec08a86de43fcb0022caed9593609326cdf68a",
+    "new_file_sha256": "b65176b7fbe713c5155adce5123be2b6b5739d2460a4d5abfbfe5b5f6b8e8309",
+    "tensor_sha256": "de412eb145cc809ab671c8961335e017902acee1f2ca75c7434147307f22cdf4",
+    "old_bytes": 42681591,
+    "new_bytes": 20822656,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/moon/seed1/EBALL/positions.pt",
+    "old_file_sha256": "d9843245f6d61fe75e4acb83e41e6dd507a5c3df2e4f4179b5fb1f41825c6e7e",
+    "new_file_sha256": "22a8946557bffd641a6934a08f97b5cc6dc157b0a63939bb7a02a266540bfaf0",
+    "tensor_sha256": "6efa9bc60a728b0ea486109fe743cd8da45bf6e091e46a54ad8ab0417173b644",
+    "old_bytes": 42681591,
+    "new_bytes": 20988135,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/moon/seed1/KNN/positions.pt",
+    "old_file_sha256": "f4df171147a76fa35483c215cbcaca8bc807e29096d270e3fac03a5e369700fd",
+    "new_file_sha256": "dc7351d107d22224a9c6f40e0a52e1a0fe7353e8fc7fcbf528fe7ea0a4b87fe8",
+    "tensor_sha256": "f7d968bc4fcfc3f100786c32d80056a2c6d207dca93b81954f1c08cef538c756",
+    "old_bytes": 42681591,
+    "new_bytes": 20715275,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/moon/seed2/EBALL/positions.pt",
+    "old_file_sha256": "fc0dc2539ab06560cbddc9fd9c29ebd574c0f00688c879f349687f0d1c0fd367",
+    "new_file_sha256": "6b63652d8cd4a15f27dc47bacce1b7527f165aba0a0d03b75203043870524278",
+    "tensor_sha256": "82d862ab051c676340c88c87fc75bfa4beb70d939a51107975ad84ff7ccea1d2",
+    "old_bytes": 42681591,
+    "new_bytes": 20959657,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/moon/seed2/KNN/positions.pt",
+    "old_file_sha256": "00c8fc8a011c372a5f5c3c2aa4b8dbcef433b6381b8dfe55df14264674382082",
+    "new_file_sha256": "2db5d799ab94763d7e8b323538ffabfbdc8215c0e705cf83b398f68a5de93aa3",
+    "tensor_sha256": "98bfe27ffe1791b0e87ca6e150a4594f106bf3633aab0eceda0a8315d88123d6",
+    "old_bytes": 42681591,
+    "new_bytes": 20632370,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/ring/seed0/EBALL/positions.pt",
+    "old_file_sha256": "597bb8421a9a282fa177a91236e2fc4da83620f2b2d0dcc697415f318f2e2deb",
+    "new_file_sha256": "398e055009630b51fd5249cc6858b9c3b4dcd137a785af8fb6af4a8f6000ddad",
+    "tensor_sha256": "df509d7d99ac7ec2e0839cecf75bad62f079498c197fce110a186713ed6e97ff",
+    "old_bytes": 42681591,
+    "new_bytes": 30437070,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/ring/seed0/KNN/positions.pt",
+    "old_file_sha256": "6ec2110b859cf71dafa62aa43fa1b6bde330345fd8c10707bfe4b384cb96a6bb",
+    "new_file_sha256": "25e5d8837bd83780a6b35ed91a9d1648a7780c39b85d38045f28046980ea15fe",
+    "tensor_sha256": "65189cf5cf0acf7bca7438a4765b7fcdcf1995954da6787d51639104d833dbee",
+    "old_bytes": 42681591,
+    "new_bytes": 30116829,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/ring/seed1/EBALL/positions.pt",
+    "old_file_sha256": "2a8809dd7cb0817a8086fd86b0c64df327523ee67f5d95264a8490fe5264987f",
+    "new_file_sha256": "e459aa19637b2a3c484773b3dbba34477d01af3bb3376ccb48af90a5b119de15",
+    "tensor_sha256": "06557f9a2853aaf4b948d48ea68e7c7997ccac888b5bd26f23fd6900591c6282",
+    "old_bytes": 42681591,
+    "new_bytes": 30028610,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/ring/seed1/KNN/positions.pt",
+    "old_file_sha256": "058f31dd5b5af70389c4f7641451b53c79ed22e509656a44c73a46de4b1303fe",
+    "new_file_sha256": "55bf7aeaf3824d9eec34dcb32d74321192d907c609382a2442d9a675ed4aa73d",
+    "tensor_sha256": "21174ca8f1f3ae1e1bc89be6c9b20a1a034be8cd7a8b65a24277b95db6c9e7c5",
+    "old_bytes": 42681591,
+    "new_bytes": 29771075,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/ring/seed2/EBALL/positions.pt",
+    "old_file_sha256": "693039b9a04c29094aabe729573873ac4b93706ccbdff4004b54cbcc5d07532b",
+    "new_file_sha256": "6dbd17e8baa49aee954f9f1bd5b35e0cb1f3bc152669ddc5edaf43fe2336bcbd",
+    "tensor_sha256": "45d1ee19a6176afe26d8174f3c89e99c19c9b3170bbc182e227e9bd1a5be007c",
+    "old_bytes": 42681591,
+    "new_bytes": 30231811,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/ring/seed2/KNN/positions.pt",
+    "old_file_sha256": "58a4faeb131a9ddf61102701d9d351a689763f75435b61018e9ed5460ffa3cbb",
+    "new_file_sha256": "cb0570e49b4a07be7c04752e4995727bdb054796243ba473e05c0c2536766e11",
+    "tensor_sha256": "b5e8ca853128a4ec66ae7099d0d95cb1e7d93f12e2059be938351c0c7755ab24",
+    "old_bytes": 42681591,
+    "new_bytes": 30014231,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/scurve2d/seed0/EBALL/positions.pt",
+    "old_file_sha256": "9291388da4be0e6b6315bba5d2fa4e728e54dbab0c916f814cb31456a44f3e8f",
+    "new_file_sha256": "288bcc1042686c0e288523dc6dcc3bd5b506b51657d607b55f2ce5c58e7b7c79",
+    "tensor_sha256": "267a52d1a61301c826a56cff5f57d879db70f87e462418cafcd6f5d3a853f029",
+    "old_bytes": 42681591,
+    "new_bytes": 29542625,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/scurve2d/seed0/KNN/positions.pt",
+    "old_file_sha256": "cea70b8db1bb0fc144617919abdc0acd73d9aa1998f1e270b8d72480aee443a3",
+    "new_file_sha256": "3b8bf9ca45e293f1f8366e6a6c419211bef7ecb57522de7538c8cb10cdfb0f23",
+    "tensor_sha256": "8099272e954ed3d06700d7272fbbe395fe56fbfb3d31b6e270e9d09f5e65df56",
+    "old_bytes": 42681591,
+    "new_bytes": 26779493,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/scurve2d/seed1/EBALL/positions.pt",
+    "old_file_sha256": "8fffed8ae660aa19b555f6c604f4601e0639317c5c8974a8f1f5d7961bd25a53",
+    "new_file_sha256": "8c3681bc313c7601efed2bcd4ecb20742f137c57a5ea889bd669d9b9590570a6",
+    "tensor_sha256": "a0b8833fab629858e8cda9974468e7b90c65de0e5a1aa8120a9e63d8c1e124c3",
+    "old_bytes": 42681591,
+    "new_bytes": 29557026,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/scurve2d/seed1/KNN/positions.pt",
+    "old_file_sha256": "bc36ae6427b6478119ee68eb3b57418def4373617a44d1ec7b6fd0576c40c2d0",
+    "new_file_sha256": "b162bff665aa0355295a88c63f8d537532a939bfd63450485a3f4fbec7dc55d4",
+    "tensor_sha256": "ea117fad0ab89f2da93d89b33ac32025b4444ed2ffa58560669e139f625b6c0e",
+    "old_bytes": 42681591,
+    "new_bytes": 26709685,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/scurve2d/seed2/EBALL/positions.pt",
+    "old_file_sha256": "4c9af825abd6081dfef758b72f1f03214ff7b2eb05ff069ee09226eff18ec4e1",
+    "new_file_sha256": "3504d0944b99c058742ccab93350526aeafc86a35a12c7ed45184f3800f8d86e",
+    "tensor_sha256": "3c0c9eb931b328d23086e8071cca9d5393a09dc67538b83a5625a7e02a2a1101",
+    "old_bytes": 42681591,
+    "new_bytes": 29487909,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/scurve2d/seed2/KNN/positions.pt",
+    "old_file_sha256": "fb644452f2772f5f6f18bf44a29462e4dc976320a20acaf9922f5a50fe2fbf0d",
+    "new_file_sha256": "a59984d07c74d923e4478ad36faa0248ab231d72ce158fcdbd7ca0c30280991d",
+    "tensor_sha256": "f785ab1e2ca459ef38998452c1a4e746353ab4651d5e48c12eda15722f2437bb",
+    "old_bytes": 42681591,
+    "new_bytes": 26882530,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/spiral/seed0/EBALL/positions.pt",
+    "old_file_sha256": "0472a4fca2d0f4e6bd29afb619bda6f14972b73c663a0ac56e5afa8705ece871",
+    "new_file_sha256": "8e32c39090a69f64cb7241f5afb6e1e862b5cfe23879bd2be02f5e3058c2025c",
+    "tensor_sha256": "9515968d62e48c84b4b818525d316e371cd0f1273dd14faf26946ab11381db8a",
+    "old_bytes": 42681591,
+    "new_bytes": 22530167,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/spiral/seed0/KNN/positions.pt",
+    "old_file_sha256": "2e4139491734e180926b7e2bbcce4bc6fe2c44724ccd8e1f150efbef140197b6",
+    "new_file_sha256": "b2f4b355e475eb2b41bf00efdee3cf69c744912a91ebeb6d16fb8efd150e6ad9",
+    "tensor_sha256": "e79beb1d343aa58cef6141be230e9c6a3ee2f2fdaec965e8c748a6c49872e4cc",
+    "old_bytes": 42681591,
+    "new_bytes": 22332382,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/spiral/seed1/EBALL/positions.pt",
+    "old_file_sha256": "1f0c7e0a3d744360ebe1a559e86e58f23402f4611ad74e8ec4b45b5fdd73e142",
+    "new_file_sha256": "dfbac939a482525aa10e36dbd9b4f5559e81754e6dc5d3e0bcb06be3e700c7a3",
+    "tensor_sha256": "54b1fd18d458652364dcccb6f50f5aeb896fbf55270a9bcb6e2d8685976fe815",
+    "old_bytes": 42681591,
+    "new_bytes": 22380914,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/spiral/seed1/KNN/positions.pt",
+    "old_file_sha256": "0935a81f943213f2bad86a6e2285d595206bd79cc3ad255a7c4acfb044fe240a",
+    "new_file_sha256": "b908a024f640a2391a17851baf7b14ea953582f81faa9b5e7c399769cd5542bb",
+    "tensor_sha256": "cf0938a339bac0a476688860353b37798cf490bd5077bd0389fc32eef9d47b06",
+    "old_bytes": 42681591,
+    "new_bytes": 22119680,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/spiral/seed2/EBALL/positions.pt",
+    "old_file_sha256": "3cf24f623c0799de26377eb0cfff2655fe38ff42568a02498669a9514cf11dec",
+    "new_file_sha256": "5bba2e48d1a4b86622038c1702d3e20ae07746689f6f088b3bb3e5e63660618a",
+    "tensor_sha256": "6e1f94d553f5d42efc71141abc754e87a84341b2eb5fb203a937eaa68cd97036",
+    "old_bytes": 42681591,
+    "new_bytes": 22242462,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/spiral/seed2/KNN/positions.pt",
+    "old_file_sha256": "b2e554a5dbea32852531d2014368a9813f76c3d682ddb0a5b8e8aae3231222ec",
+    "new_file_sha256": "0bc007b8d05f70f37640ecf23871889fc1abcfaec55c4410747280843f837f1e",
+    "tensor_sha256": "d39950df082e898e2b1dfcf99bf025a1172385d6945d83fe0dbf44ff75ae50f1",
+    "old_bytes": 42681591,
+    "new_bytes": 22145223,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/swissroll2d/seed0/EBALL/positions.pt",
+    "old_file_sha256": "f74324afee2c37fbfc96d9ef77eb213e0b1e5f653d1ef8b5ced140f637a505b7",
+    "new_file_sha256": "0cd4435ea9f99731ed643d0884815ce2d860fda0e43a5799c4a3cc1a7167675d",
+    "tensor_sha256": "88ce7747223bc4eb41523685d9f2611854c52a64158fa07c5826f4096621936e",
+    "old_bytes": 42681591,
+    "new_bytes": 27319450,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/swissroll2d/seed0/KNN/positions.pt",
+    "old_file_sha256": "3089b2063e3dd45a808b208d838a9fad2edc24763aab8b04f56d8181acd7abe2",
+    "new_file_sha256": "5c63bd3bc37c93b1c08e03d58b1dec8db2b344320fb86b53607d5520a543ab54",
+    "tensor_sha256": "5ef563c9c4f07671822aae843463f753d4063819bea7f4a524ce422b4d6d08d9",
+    "old_bytes": 42681591,
+    "new_bytes": 27958102,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/swissroll2d/seed1/EBALL/positions.pt",
+    "old_file_sha256": "dc437f3838155c2c63414d1e1510b3d61618bfd05ac31e3f8919330da6bfd42b",
+    "new_file_sha256": "db1d2cec715259f82d7e6293ecfc2a58c04eac4a2d8cbe2f4840abec61f95009",
+    "tensor_sha256": "d22bec6faf5e60176d6d2a560726cc94979eb908b133bfe5f14b38486e3fb6d1",
+    "old_bytes": 42681591,
+    "new_bytes": 27356295,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/swissroll2d/seed1/KNN/positions.pt",
+    "old_file_sha256": "0d7fe0eb3f4b216f438f6820df9c0fad5512d7c705a7acb5daa24a2eb6685773",
+    "new_file_sha256": "d0306b86afe2f3b83b87620aa80e203476e53813f3cccc707db2b8203eaefbdc",
+    "tensor_sha256": "e74ec5e4cf3f87e7e3bbea377601ee576388a29ecbb501ddda572155a279926f",
+    "old_bytes": 42681591,
+    "new_bytes": 28063333,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/swissroll2d/seed2/EBALL/positions.pt",
+    "old_file_sha256": "357cf616ced4709e9ac1889d058491c69402fd144c3a72b4e1fa1a9a932c28e2",
+    "new_file_sha256": "c497cfd89bfd4ac16434b8a61a0221c626749982bd72923cd07660b9b09046af",
+    "tensor_sha256": "1a46238580826be142bf57aa3cb99feb45f61aed8e12f03515a9b76d413988a4",
+    "old_bytes": 42681591,
+    "new_bytes": 27355100,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/swissroll2d/seed2/KNN/positions.pt",
+    "old_file_sha256": "15aae82bc45b39da2e3e108cca49286c2bd91ab826b705e5c0b24f7957774243",
+    "new_file_sha256": "4a32f1909cefa3b73e4e0571e96f8263cc883c5bec346ce5d0c46b413a0e9344",
+    "tensor_sha256": "4d19a4e51d75fa2bd0b943af2baa2ba33e5c9ce0f8aa27c627cd6a80288a2cb3",
+    "old_bytes": 42681591,
+    "new_bytes": 28015512,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/wave/seed0/EBALL/positions.pt",
+    "old_file_sha256": "43b72984a9a1037e24d75da6165f38409d30f646c16fd46dbf0c46535bdd726f",
+    "new_file_sha256": "ea2a15070a90c7aada2efe2f3076a7028878adf1c115d058bd42d26696fcd716",
+    "tensor_sha256": "9642e0befd5e0d04628fb89144fd3f6d46aa07fc7f893e8eceb54679c2baa1b5",
+    "old_bytes": 42681591,
+    "new_bytes": 6453574,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/wave/seed0/KNN/positions.pt",
+    "old_file_sha256": "e4b80bd21d94fd81051996508d01d5206e1000981c2e853f695922023582e54e",
+    "new_file_sha256": "e85c572a11788ddd2596365b73d5b788a925a69cc4ffbf0ff474dabd8bc0f507",
+    "tensor_sha256": "827a3322945818fff55193bff96f734e9f71ac420a2cf2aa4b3d1f54d0cfdd59",
+    "old_bytes": 42681591,
+    "new_bytes": 6062865,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/wave/seed1/EBALL/positions.pt",
+    "old_file_sha256": "76f4cd95ea9ce63d2f0504471b4f9f6c5e0c1588e1490770cd9001df9caab1fe",
+    "new_file_sha256": "ddf049a5fdcb4a04ba00b161499a600af1a017696a8f83173d8dcb82dd6df6b8",
+    "tensor_sha256": "92cce383f32ce5768f6d611e6a80556fb0496c0b53b51a94d223e269f472c390",
+    "old_bytes": 42681591,
+    "new_bytes": 6404435,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/wave/seed1/KNN/positions.pt",
+    "old_file_sha256": "6e54d4063dc2e0578bacbdf8cfbef7204e8dbae210a18d736f0e78223849099a",
+    "new_file_sha256": "6f888364ebc79cdf0ed03444f1ef28d8974f417e6b768f2c888ed6684f747a84",
+    "tensor_sha256": "c718c5b4568692400481d0983cd8f2a2c10809d9a03a2986aa87f99e189119f7",
+    "old_bytes": 42681591,
+    "new_bytes": 6102272,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/wave/seed2/EBALL/positions.pt",
+    "old_file_sha256": "b1f5b82cdb187380aec2ed6bfa384327ab91bce5792e6b4ec5d5d58b093b8c51",
+    "new_file_sha256": "eac93ffdabc916a756ab7f0eaf49e83a0dfa72b90d871afb002e7dfff5e81b48",
+    "tensor_sha256": "ca12134da20310046df82a2d47683df4a8b6376ade00b4fb3dac37a2369df59c",
+    "old_bytes": 42681591,
+    "new_bytes": 6485601,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_power13_geometry_20261019/wave/seed2/KNN/positions.pt",
+    "old_file_sha256": "4bd38c03e4cccf15877d67d690387179b8e01cd33a7f21cf7d47cda953a483f8",
+    "new_file_sha256": "089c69b7f36d72578171a9dce4b3741d2fb8637bd317c0910a719b03f505483b",
+    "tensor_sha256": "e21abf194d34507a7592856e66e3f5784a07f04d7014a600721246bffcea1131",
+    "old_bytes": 42681591,
+    "new_bytes": 6129887,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/adult/seed0/EBALL/positions.pt",
+    "old_file_sha256": "5ab75ff29f6a70b6b986cc434a3ad552d4ded32aa8cb0f086c49ef4694eebe2d",
+    "new_file_sha256": "dc91ead52837ddf484cf8a66f606d650d40296c68c31c910657510c172b0f05b",
+    "tensor_sha256": "29a6ae85ffcd994e6b42f0a399288371e46292963931a72b3722e41e858f8855",
+    "old_bytes": 9961591,
+    "new_bytes": 3298111,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/adult/seed0/KNN/positions.pt",
+    "old_file_sha256": "13919e981f95022b9e2810368f6e994eb94947d7b3c025b408ef4e8e396cbedd",
+    "new_file_sha256": "294d987668c6540f43d9ab061da4779b96fae69df490b9b2ce4f7b3c082be57e",
+    "tensor_sha256": "8eb0b7f36ebf3cc750a27f714ab7b08679656b11c0782d0b4a2e7c5563a901da",
+    "old_bytes": 9961591,
+    "new_bytes": 3182770,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/adult/seed1/EBALL/positions.pt",
+    "old_file_sha256": "617db262862101149b90ff9e25197d9bb998b3e56e415961145a5d6a29ba52f1",
+    "new_file_sha256": "e672eb1365c7525e363d39da8b8f1d83265a8d8029b522ba8e4416f79fd8e51e",
+    "tensor_sha256": "36cdae494d125d7623ca266b714c2da3590cb6bdb96809de8a05116b2be25b9f",
+    "old_bytes": 9961591,
+    "new_bytes": 3295251,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/adult/seed1/KNN/positions.pt",
+    "old_file_sha256": "64a8548b7db5b2951b8f0fe98838e0c54f22849e901831e1df7af9cd86ea0f0c",
+    "new_file_sha256": "465cd3f7793a821aeb305946663247ef869057271c25b3f85a16eec99c8f6b5f",
+    "tensor_sha256": "ed2fdfb12e68ab537bd04a3495fcac30165a51657600d2bc578e4926bf13a7ec",
+    "old_bytes": 9961591,
+    "new_bytes": 3197058,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/adult/seed2/EBALL/positions.pt",
+    "old_file_sha256": "67487adb009f4238d54da22144832c8e96c374a8255313ad92a9da53d1de31a6",
+    "new_file_sha256": "f5ada494c9d631b06b8c6e5f6b3ddd9d9b62714cd3b380ee7a017d3542636f3f",
+    "tensor_sha256": "088cf3d6f3344dfdf6fea4033acd6ca63e54593869912cf0264b0f03f916edd4",
+    "old_bytes": 9961591,
+    "new_bytes": 3288804,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/adult/seed2/KNN/positions.pt",
+    "old_file_sha256": "059ce0d1cf843e1db9b5dc62c75cd813e3217e8b18f567d9ce13aa0f2d172850",
+    "new_file_sha256": "05a58bd8bc8508f3247d8f3329708f827a02c60232613552bd3b9dc5fb9bf81f",
+    "tensor_sha256": "b8f922e3db90bb88c1d05b7030a011f9be12e6bb0c47c5bc9f782ff688a645b0",
+    "old_bytes": 9961591,
+    "new_bytes": 3183793,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/circles/seed0/EBALL/positions.pt",
+    "old_file_sha256": "eda831f42912a7134f3780e6848c30332ce17fb08731ecf0840b56a081446e3f",
+    "new_file_sha256": "7e36eeab8288b7ed7279c03b4070e978fd25fdbb01abf4ad32ae8fbee2720c47",
+    "tensor_sha256": "38535f4581a1aa69dd994254a56082b9fa7fd4d853ba3d4f6461731477816521",
+    "old_bytes": 20001591,
+    "new_bytes": 7408450,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/circles/seed0/KNN/positions.pt",
+    "old_file_sha256": "ea2364adffb48d21fcf61f98adfc90309627312652192282fbec4a63b9f6a4f1",
+    "new_file_sha256": "b47bf92666d35d84e83354d7e258ff5a06ea4bd8f11222229208e7050f89837d",
+    "tensor_sha256": "6b71062f84ff511d9578e6ba2d11919f0378d33c173163804b53a2229e9ddcc9",
+    "old_bytes": 20001591,
+    "new_bytes": 7831463,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/circles/seed1/EBALL/positions.pt",
+    "old_file_sha256": "de9f8d1d5f19ed68edf418eba5992319589ae883e666a1a2028d759a2da8f72d",
+    "new_file_sha256": "c31bb363c49d7021ca24c7f131b13706efa2ff8c82539b5c213df88fca9c55f8",
+    "tensor_sha256": "0d678a70add9df67e25ca1c74705233a79d6645e2fb61ccb0b2c427d77ea837d",
+    "old_bytes": 20001591,
+    "new_bytes": 7387845,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/circles/seed1/KNN/positions.pt",
+    "old_file_sha256": "68d473844626d3877a0428c22051778a6578abdf80c88f01d0db4d8f0a30ef38",
+    "new_file_sha256": "5d331971eb5dfc838cb78c936a603faae474b11b550332ec79ec429c9dc9db60",
+    "tensor_sha256": "cc185242be92728a5e1bb1c6ce6e0c21d1f50d27a2c73a4e22522f5ed26c6966",
+    "old_bytes": 20001591,
+    "new_bytes": 7826775,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/circles/seed2/EBALL/positions.pt",
+    "old_file_sha256": "ad5a5438528b088e23deff00546c496bf4d429bbb183563b9269f518cd3fbdb5",
+    "new_file_sha256": "596cc8b75a5ec58013782d16d90ead44c389e967ee721deb3312f8e5dd80b5f4",
+    "tensor_sha256": "2f9af0d42be7f6521d7b79c43cb444b4967b28a232e37e126741807555f1ae0b",
+    "old_bytes": 20001591,
+    "new_bytes": 7416712,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/circles/seed2/KNN/positions.pt",
+    "old_file_sha256": "61f3d5932e4c8f1e8be71496d9bcc33fe1f2fd86b8702699453fb155a6ac7f56",
+    "new_file_sha256": "66f55411cb3fc966876b9bf7805be9b604477103d344bb1e6cd57d601dae3130",
+    "tensor_sha256": "9f15c658d7ed58026f42072ce076e693949b77761a93417f528bbe6d1869e970",
+    "old_bytes": 20001591,
+    "new_bytes": 7835300,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/grid/seed0/EBALL/positions.pt",
+    "old_file_sha256": "81c4e846d99d208d3772a589e8c16c4f04b0441c271fd41a1b86a8ebded794bd",
+    "new_file_sha256": "57a8d469cd28c9f9d85b50294685d3247dfa2a6ba44ed472ea73929f4fd7be6b",
+    "tensor_sha256": "0b82116058f2c13a7aa8dd83c187651e8320b675349ecbd5480bb167e060c863",
+    "old_bytes": 19601591,
+    "new_bytes": 3826296,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/grid/seed0/KNN/positions.pt",
+    "old_file_sha256": "9d5e0f8cef94502feeb85168b4319674e7c61be0c196dded184a8cc77e6cba51",
+    "new_file_sha256": "46c6b6bfdec868e7147a1a887cf456529a1d771bdc9c260bff0ba04a0426069c",
+    "tensor_sha256": "45f97b03f83b59dea7a03146ab1287c45072ad41ae9c1938ec76d1e592d2f430",
+    "old_bytes": 19601591,
+    "new_bytes": 3402056,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/grid/seed1/EBALL/positions.pt",
+    "old_file_sha256": "cb761c424b50352f655326e79281fa213ed180f4fd042caac26bb97ef15730d4",
+    "new_file_sha256": "a8ea351c490f6dd52512187637f05f3b7d7e067053353087d1caa8e1d6cd6c7b",
+    "tensor_sha256": "9ec73c77c030d0a50b22015db4a88a75b8530fcd2df65aa2fe5dc97e02a38018",
+    "old_bytes": 19601591,
+    "new_bytes": 3816414,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/grid/seed1/KNN/positions.pt",
+    "old_file_sha256": "fc2a5a72d0f9408790b6b8dcda0d3a12e3bbb1a19c44ee84a8934447dfb6287c",
+    "new_file_sha256": "7a09e7d12ba0618e25d7cbea9ac369daf766c609df85485cfc769d41dcafb7ae",
+    "tensor_sha256": "94f74d02c0c70442f2d0c811519aac4123d424d31c859ed42c5f1dfb67f3c480",
+    "old_bytes": 19601591,
+    "new_bytes": 3412203,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/grid/seed2/EBALL/positions.pt",
+    "old_file_sha256": "638bf27066724085073c94f86113550efb683f7d9a654746e84dc8c5132f4200",
+    "new_file_sha256": "90dea4e5c850fe788f2f1ea14d704353144109cda912cbc16e58300e1996cf64",
+    "tensor_sha256": "c1bf12f8fe1855e2f2dff97cfcc46323807071cdb52037b00696e7388916a932",
+    "old_bytes": 19601591,
+    "new_bytes": 3824577,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/grid/seed2/KNN/positions.pt",
+    "old_file_sha256": "2ce525de4daafd1ba814001005751fc7bca56914b44bb932f095e3c50dbb9502",
+    "new_file_sha256": "9a934383e4743269734d0cbb1a820a3e4f22f232726122a943d2bdb856cd2812",
+    "tensor_sha256": "50ec05b90ffd47ee63296797199153ebeb377a98bc741eb3263e5bd40fe229bf",
+    "old_bytes": 19601591,
+    "new_bytes": 3418506,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/line/seed0/EBALL/positions.pt",
+    "old_file_sha256": "96cf317fe676972f1e36b66a1b8e11d347bb438fa73779b692044d7ac4acf825",
+    "new_file_sha256": "8c2abe967360881fc718f35f558072f34eb5d012cd3523637f3dc872c2435ee3",
+    "tensor_sha256": "08a32e93fb21c9fb503fbda2e46bd7ae388447bedc5d119b541f0eb45179e649",
+    "old_bytes": 20001591,
+    "new_bytes": 3604065,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/line/seed0/KNN/positions.pt",
+    "old_file_sha256": "a77fdc7f1efae496171431b450fdd3cf15ebb26d0efa47cae6240f8a9616e741",
+    "new_file_sha256": "c12d72d0a3dffb976ec1811364b1b74ff580e79cb5c3bdef568b50f6534b9f35",
+    "tensor_sha256": "deade8c086411258c4a34da1451885a2afffd5d27287b98826b6a056c7b978a5",
+    "old_bytes": 20001591,
+    "new_bytes": 3114684,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/line/seed1/EBALL/positions.pt",
+    "old_file_sha256": "f34e2a6fa89abcfab0ac944acb927e6132d4586934b6d05dc65da694aad996d1",
+    "new_file_sha256": "b6430c21a4fd5dfd9023c0d927cfa4e2fc13b72236088c93f485a1849cadec3b",
+    "tensor_sha256": "07a6f6690169ea3d76e36a726b0f9e15555e63ad9f8c4b20800c7800de7ea141",
+    "old_bytes": 20001591,
+    "new_bytes": 3602384,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/line/seed1/KNN/positions.pt",
+    "old_file_sha256": "bf70e2f8f5d507fe776527e55e2363c5312fb3c67fc5a6abefb96c11b6148543",
+    "new_file_sha256": "22289f7538d092166eac8c3f6e08f872e9c45d5d7783645a04d200933c63df8e",
+    "tensor_sha256": "7d8048c28b92b800bc859cf4c9975a1fcccfad1ba229d5bcd708e027c10e229f",
+    "old_bytes": 20001591,
+    "new_bytes": 3103457,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/line/seed2/EBALL/positions.pt",
+    "old_file_sha256": "94c0cff6b632407f4d6e98d4cbc804837fcc303c424f123a83c041cc93553d1c",
+    "new_file_sha256": "9be1c2471d113378ceec98e7b2e9b7d1ffc9f162fa20df238eb55f5c96cd929d",
+    "tensor_sha256": "8f733d3dac6fbdccdf5d07694d3068f5f0b76b9d0da38447de1c8fd3a7f36608",
+    "old_bytes": 20001591,
+    "new_bytes": 3631608,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/line/seed2/KNN/positions.pt",
+    "old_file_sha256": "96f2f9b3eec26ad3fc994fa94b1ae9e862693470a978f6f5a365e700a1dc6360",
+    "new_file_sha256": "25a2984735a8fa79157b1a0f91bff031cf1ccea5026e9d729734fd3fbb333b9a",
+    "tensor_sha256": "a180210085de778d0c4375efb54a52aed32c04da6cc655a701b473b46079cebe",
+    "old_bytes": 20001591,
+    "new_bytes": 3087382,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/moon/seed0/EBALL/positions.pt",
+    "old_file_sha256": "61d9413163f0606561bef8d594c7fcbbecef4776deaba4af408089c7473da05a",
+    "new_file_sha256": "bdfdc9c04e150e04812e2f74a3bb54a6c1ba3bf8eac2be16c9a37bdc18cef888",
+    "tensor_sha256": "a5e6e495d7538673d4786df4ea3102561397e42299373fde3f0af51e143cc988",
+    "old_bytes": 20001591,
+    "new_bytes": 6047924,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/moon/seed0/KNN/positions.pt",
+    "old_file_sha256": "5cec2c1d425945d86a5a3bb6aad03119ffda2967c251e79a33b44304146ab43e",
+    "new_file_sha256": "f35f6425dc07c9d6aa4fb4791446f228dad1b96a05b8971dd4515a9727794863",
+    "tensor_sha256": "a2f95f5245eb1ed9edd8f8a34435bd8e5c2f5db43a01649fe5b7146f8407156f",
+    "old_bytes": 20001591,
+    "new_bytes": 5918252,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/moon/seed1/EBALL/positions.pt",
+    "old_file_sha256": "168cef8bce4aa946c80b4e26ee0432e0c3aa03f718033f31f35dec141be3cb9d",
+    "new_file_sha256": "6b77b6e90d160c03228b2a098e72c1caf4a97c7e6292779b421b4336ed9c303a",
+    "tensor_sha256": "8348de482d3b3702b1035476cbf2ea7030f7cf7c6dcc32d645969eb085b3ffa0",
+    "old_bytes": 20001591,
+    "new_bytes": 6057422,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/moon/seed1/KNN/positions.pt",
+    "old_file_sha256": "51898547aa4d1b241b98f7c5c03e9c3d490ccf2a48b8828ba942f33e387a66d9",
+    "new_file_sha256": "e7127a0bc7cbde05d2ea615c3f7372c4e43cc1aca420b6e0ed5ffe3f7704cfa6",
+    "tensor_sha256": "a5bfc53addf803a6d8ec41f0e433d706773bc3c8b2ba15b3fa7a0a21214623e5",
+    "old_bytes": 20001591,
+    "new_bytes": 5866451,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/moon/seed2/EBALL/positions.pt",
+    "old_file_sha256": "7f28d50ac5fb299cc6dde43050bdd962a05afaf8eef0da8ea6f0e711336c4de0",
+    "new_file_sha256": "321627d1eb6c837526f0f20a70ffaf4ece56a648519c10c2e6045b519bbd0ebf",
+    "tensor_sha256": "20a88142d6dfffe2dccb67ef0858aa6e368560fd6916dc86b3e83a1ec1cf8324",
+    "old_bytes": 20001591,
+    "new_bytes": 5999739,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/moon/seed2/KNN/positions.pt",
+    "old_file_sha256": "e2beaa8ae1ea9489aa8500e682258a4d92b9cfdb51fe23ff682b9fdff04e60b7",
+    "new_file_sha256": "e06137277fff7c45f3d15e90de781c905f730060137f922ffe123ae4ce8d0b7b",
+    "tensor_sha256": "c2442c86acc327bf22439a2aa09a992c3df4d276b31de992f1e865c96df9d37e",
+    "old_bytes": 20001591,
+    "new_bytes": 5803736,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/ring/seed0/EBALL/positions.pt",
+    "old_file_sha256": "7960457640132b1fca7e02b5f9a367d122be9293120add62b2bf66352fb17108",
+    "new_file_sha256": "969c0ea68c0f0ca5ed7f5093e1a784b010429551169d0040fe06769494191bf2",
+    "tensor_sha256": "c9e876a430fbb8805408312e0555cfefb405bee8aeb71967d406ded6de51ba59",
+    "old_bytes": 20001591,
+    "new_bytes": 10458789,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/ring/seed0/KNN/positions.pt",
+    "old_file_sha256": "8db38835b66db51b567d77031d7037b56b45907b6ce7c307b8a7c3f1fc97ace7",
+    "new_file_sha256": "adae969c93cb50e84504931def859501fccd63f276b903912b59daf855102d31",
+    "tensor_sha256": "218ab3721f0df65e4c7bbcf301d26c58a4d0b5d58ff1bb14ca5cae910c61bbd7",
+    "old_bytes": 20001591,
+    "new_bytes": 10529577,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/ring/seed1/EBALL/positions.pt",
+    "old_file_sha256": "21405e78cd4a13667fe9a7cb848cb093bfefacb3eabbc9cd9d8021b89ebb7f61",
+    "new_file_sha256": "c2742cef90d4f4cc2a575dc1130514c63df6cbe18027a2122fc0ba8b8c3396a9",
+    "tensor_sha256": "b28e5651a271689b0d5a8ac8a107d6c98db1331c5cb199e8878ef68e5116ba7d",
+    "old_bytes": 20001591,
+    "new_bytes": 10267067,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/ring/seed1/KNN/positions.pt",
+    "old_file_sha256": "8ba766793cc726718d851890def66fb13452f18b889ddf545a601afc03037124",
+    "new_file_sha256": "0823898b6927fe3c83a61b22ce2d4009b6bffc88668853226ab05d358abd7515",
+    "tensor_sha256": "d4ba2837ea60ab6aaaeb11cbdcf6f7cacc1740e3bebb31fd3635dbfb195234d2",
+    "old_bytes": 20001591,
+    "new_bytes": 10346011,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/ring/seed2/EBALL/positions.pt",
+    "old_file_sha256": "18b3c95c658c0b503c7d3e66df61ffc5687fd28853ef050946af3b042900e3f3",
+    "new_file_sha256": "4d3c4dd169b5170fb7935077f1fae0f546cd015786fb01df9ed1d9942f3bc6f7",
+    "tensor_sha256": "de4ac4434dbb5dd3d55ef073798769c0fad5598d60400251013da56bf85717ed",
+    "old_bytes": 20001591,
+    "new_bytes": 10359032,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/ring/seed2/KNN/positions.pt",
+    "old_file_sha256": "f50ed4fb4c3e09a3d17cf2acf516903421a6cfb4e38ed9533dbcf69b09d5da2c",
+    "new_file_sha256": "30bcf93c855263ab6aa8a658928eb1bfb9fa59931514c8c3af9ac84b953a0e73",
+    "tensor_sha256": "7c7ab92b8b6c8f841c6355991d56bd69a0b1bad89635e293b52fdb153efa07ba",
+    "old_bytes": 20001591,
+    "new_bytes": 10451634,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/scurve2d/seed0/EBALL/positions.pt",
+    "old_file_sha256": "8fcc413f8492b7a41d6673ac72c22f236e889c06acda91af7ff2e4f99ff0936c",
+    "new_file_sha256": "1bb4aa71027704d435a93058911a30588e001252f6ab8f920950fb237bfc1d80",
+    "tensor_sha256": "5e6b2113e1a888bcda180d2bda7ec83bea7fd6b8bd1bfb735bcea42417ac1588",
+    "old_bytes": 20001591,
+    "new_bytes": 9843956,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/scurve2d/seed0/KNN/positions.pt",
+    "old_file_sha256": "9675477f4063ce19229a6d85f8162ac06d894d45f932000d698f8cd9ea2d4c81",
+    "new_file_sha256": "8b71d6b6d69254f7c7fcf8654449b4ee92b68ca0d8713b4051c50119ec29f7b3",
+    "tensor_sha256": "d16488a0b2ed3ea832270abab114921ec538effcbd5182e33787a0bceb555264",
+    "old_bytes": 20001591,
+    "new_bytes": 8658931,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/scurve2d/seed1/EBALL/positions.pt",
+    "old_file_sha256": "fe3922330e6710efb808d78f518247548d94b1333527f2a0c3b90b23abacfdd6",
+    "new_file_sha256": "3cfde1869c48405683e1d1dcf4975677b0274063deb55cc44ae851687aa539d6",
+    "tensor_sha256": "fdc3899dbb83b78c29e2492f481ce55f53879a57daff2709588ca41d207b926f",
+    "old_bytes": 20001591,
+    "new_bytes": 9894380,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/scurve2d/seed1/KNN/positions.pt",
+    "old_file_sha256": "4c8d4dc5d97c14bcf1974d083fe4a5efcb37d0d9f7f9e605ea08930d4b1582c7",
+    "new_file_sha256": "4f5d40a68bd78aae5596851813dfedcf7f6c885abd4adc13c88315a4743d719c",
+    "tensor_sha256": "cbc6c05de57006692bf4086fdf19b68569679e6eba01b49df33bee5cf8139506",
+    "old_bytes": 20001591,
+    "new_bytes": 8597778,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/scurve2d/seed2/EBALL/positions.pt",
+    "old_file_sha256": "f317f3d54204bc303129493d05ef44861d4f9dce21f93d9d5f8df2df609091e4",
+    "new_file_sha256": "5dcb4b7401876c73c578f051932d01187c05da41b757fdfe169fa204e0126352",
+    "tensor_sha256": "d47d2cd05ef925e273a49a4fd5a5696284dce7862628d1588eb4e33b52f3de91",
+    "old_bytes": 20001591,
+    "new_bytes": 9876828,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/scurve2d/seed2/KNN/positions.pt",
+    "old_file_sha256": "1bf9f8c501b98f9003b6a50d062404170f9bb282463b05710f8e50cc2beecd65",
+    "new_file_sha256": "6ad0a2e9ae6b535511411e33c71b940c735ddfb508ae3a372a2030d846905408",
+    "tensor_sha256": "3703016e3dd7544018917398b71b7c916174e2af364dc58937b2215e0a9949b2",
+    "old_bytes": 20001591,
+    "new_bytes": 8658266,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/spiral/seed0/EBALL/positions.pt",
+    "old_file_sha256": "9d2c0bfa958bcc9bba11a0b867ad4a9617ea656a5222c33492680a2d55bc88b2",
+    "new_file_sha256": "3dec11670897649b468b3e607e9d132c0c5b1b89784841391f94e6d9a2a631ef",
+    "tensor_sha256": "55fcf16514f7a8aa7efb8265688a9a72fa85f5557f8b7e5ffd643ee24a94d194",
+    "old_bytes": 20001591,
+    "new_bytes": 6465079,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/spiral/seed0/KNN/positions.pt",
+    "old_file_sha256": "06c67111d15652592188a5cbce61215dbd591e5bfbb8c35dcd700cbdd21fd5ac",
+    "new_file_sha256": "0a2dfd07a9e1141c8518242cc55fee8f1049deebd15afc89f393f4f41701e3e8",
+    "tensor_sha256": "f963c459b40de488674be94212fbc046b5acb550ebfb1b418ca6fcad976ceb3e",
+    "old_bytes": 20001591,
+    "new_bytes": 6400630,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/spiral/seed1/EBALL/positions.pt",
+    "old_file_sha256": "9016bc3cb6f0ffaa49184c1404cb6a3efdfbddc64790b8d51f4403ed9ca6b5b7",
+    "new_file_sha256": "71498ce4b02c4646f77ec8c5d0305e65999e6ed0fdd5e4caea16d06f401b3971",
+    "tensor_sha256": "525581b9ebabb356fd3396d25cce04db722678ce8179b20fc910bf5d7e231d3e",
+    "old_bytes": 20001591,
+    "new_bytes": 6412562,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/spiral/seed1/KNN/positions.pt",
+    "old_file_sha256": "2759582a28daaa4954e26b47186e436b9f6a021ce2a59cb52e79fe283d7b876b",
+    "new_file_sha256": "7efcb75fd71fd6eadb3a6adf0122299512151bba35e6218d9ad0d2a6a4bc71ac",
+    "tensor_sha256": "dc65111df763566930d4933fd2ad3a81d3f8f3ee6842ce13552a99dac4cb2d88",
+    "old_bytes": 20001591,
+    "new_bytes": 6320553,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/spiral/seed2/EBALL/positions.pt",
+    "old_file_sha256": "6282ffbedd80bd606f8ade6d88fbae883643f75af601745a9248ed389d5c7ede",
+    "new_file_sha256": "9edd3633cab54fa05e6303f9e10787cd0927c6196954513a8703e7dbc5ce1e50",
+    "tensor_sha256": "97462d528e790d56b82d65230dfe1934a1eda8984c6c4eeb6298e3360c19357e",
+    "old_bytes": 20001591,
+    "new_bytes": 6333606,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/spiral/seed2/KNN/positions.pt",
+    "old_file_sha256": "f551490f97d82f361a07c7150246c1ca704cfb83b37c03fb18a5bff858c04b9f",
+    "new_file_sha256": "f45d8e1eefab97fc4da65bcbab929836591376db820ad46f766a31faf42773bd",
+    "tensor_sha256": "65bae6ed5dd7a418db33e8e335ee250eb32da7b3ad7d893e5d7495568e1f1bf4",
+    "old_bytes": 20001591,
+    "new_bytes": 6337326,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/swissroll2d/seed0/EBALL/positions.pt",
+    "old_file_sha256": "aae4082483c416b07d8beacd4b7994efb091d8332d90a677e76e07fbe8e73004",
+    "new_file_sha256": "7320a45d2929b8bbfbc60a6bed7b6f077cb3e13b0bb504b6340efe7b7618c57e",
+    "tensor_sha256": "661da241c77352b810e6369aaf212603e85879955d13dae1a1bdde12234a00ae",
+    "old_bytes": 20001591,
+    "new_bytes": 8629217,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/swissroll2d/seed0/KNN/positions.pt",
+    "old_file_sha256": "5d8e1268d5a43028f0ac9fb8fa150f088ee682fa963e5f9a049555ddeee79ca3",
+    "new_file_sha256": "eb2b9b0f4359ab2649337f92104ae3effdd1624893c4b1e3bb5392f981bd1c9d",
+    "tensor_sha256": "0482a199c57f371d34d41d165064d578c7ccfeee82fdf8b5b82a7fa9a5d63aa9",
+    "old_bytes": 20001591,
+    "new_bytes": 9026841,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/swissroll2d/seed1/EBALL/positions.pt",
+    "old_file_sha256": "3402a7f7e324d32123f8bb58633acc8ff13723a17def31e29229520b1c50dc88",
+    "new_file_sha256": "930d0ca16f94a6f6973bf3041b08d0df721eae24fe9d65fcfc5778a26cef0e5e",
+    "tensor_sha256": "86161c04ffa7320b8606cac9b72c73fecc302a19c0fa6b3edf322d2ae1ce217d",
+    "old_bytes": 20001591,
+    "new_bytes": 8666106,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/swissroll2d/seed1/KNN/positions.pt",
+    "old_file_sha256": "e68d521868ccf4feb8f2175928aba24b8fa5f9f664e4c906822e57c8e427073d",
+    "new_file_sha256": "970f76b948d5efc17fd67005444917b54f80daa3e807f0703c3576f6aa565879",
+    "tensor_sha256": "50cc0679eea76ff4216b11845099bc30d5936bf25a6a30518dfb7f8c77587a4a",
+    "old_bytes": 20001591,
+    "new_bytes": 9031657,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/swissroll2d/seed2/EBALL/positions.pt",
+    "old_file_sha256": "5f747f1c84c6f1afff5074d48b659d049de462a1cacd445661df9eb9861e22ee",
+    "new_file_sha256": "3eaa1c50aac6d714bf6f1b58cfb9071480c13c8134a91623578f04cac28a9fc9",
+    "tensor_sha256": "05d23db6532e9fed560d2bcd6f000b9b17bacf6b300cdfcac0015f744e4313d9",
+    "old_bytes": 20001591,
+    "new_bytes": 8644733,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/swissroll2d/seed2/KNN/positions.pt",
+    "old_file_sha256": "3bd6575b3c41078b916fad062c8dd2d5fd0f2ef3e657e80da290d6049f0a2e08",
+    "new_file_sha256": "759b0f6a40181f7cecff47be47cdc9089f51f5746eb428c60011e71436ff56c9",
+    "tensor_sha256": "03bd3907eac83aa32853b8f0e3215968b124c7a29d183b2ec10c42d508c78c68",
+    "old_bytes": 20001591,
+    "new_bytes": 9011087,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/wave/seed0/EBALL/positions.pt",
+    "old_file_sha256": "9c4ad74b4c6d5ed0fcfe42586a76ff2662350cf340dc94f0f320fed0170df41b",
+    "new_file_sha256": "0ea61c958214a9d4e7625dc22299a7ad75b70a69b6dcf973c805a1d8ff8d4204",
+    "tensor_sha256": "d5c855edc4a2cf6a4a1d6d5d1b4d108977d3348712c6f23babc66df243224729",
+    "old_bytes": 20001591,
+    "new_bytes": 1496574,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/wave/seed0/KNN/positions.pt",
+    "old_file_sha256": "ee51957a225e0638b98d88edeb89464504d7c7764277e8159188ad59e166288a",
+    "new_file_sha256": "df3cdabc7595d29d9a1a0ec336e56b62da11625f502bd48befdc06120213e74f",
+    "tensor_sha256": "002042fc71ebef0434839010717930b4a7e8e48a109a9e6a2d93876743923d32",
+    "old_bytes": 20001591,
+    "new_bytes": 1419508,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/wave/seed1/EBALL/positions.pt",
+    "old_file_sha256": "8a123c02ff78b3ad8d22d8f68b46f31294a3bbaa60f5d44d4eb0869e361b3841",
+    "new_file_sha256": "ef235cd011978b9c486f99b3d89be78ac3a87e6d3b9ee70d0bcb6de62720defb",
+    "tensor_sha256": "2497e8a805470ac1c44789e59b8816dd2d0425e0ce61ade107b90b43aa8deef7",
+    "old_bytes": 20001591,
+    "new_bytes": 1488301,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/wave/seed1/KNN/positions.pt",
+    "old_file_sha256": "e932c6d4d5d04875dd6bb3f8ddb3a03d5dccda271a7b1de628ca062e1435895e",
+    "new_file_sha256": "1227fa4503bfd7c6c72c6477440726c2aed1c1e7d184df7e463d4ae235d8ff04",
+    "tensor_sha256": "1162c1ee06abd431453ccb2a98b169423995a8576a75334e54c6c3c61d232836",
+    "old_bytes": 20001591,
+    "new_bytes": 1425521,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/wave/seed2/EBALL/positions.pt",
+    "old_file_sha256": "476039fed8fb687abd9446016aed23b39744c1c269ee4f0837c158962db413cb",
+    "new_file_sha256": "012eac892c5185a9dd179f5a3a026c468186f20250ff296652f419efc8d8835e",
+    "tensor_sha256": "2664b3cade594953553427bcb883b7d7c57eb13dba8fed0f61657787dcb3050a",
+    "old_bytes": 20001591,
+    "new_bytes": 1498521,
+    "torch_load_and_tensor_equality": true
+  },
+  {
+    "path": "/home/lirq/yanglei/geo-and/task/geoand/outputs/anchor_count_geometry_20261015/wave/seed2/KNN/positions.pt",
+    "old_file_sha256": "6b9d97bbe65284dca679d7caab5de16e618c7cdb66d57a3dc777dd89d84a5bd8",
+    "new_file_sha256": "b7722e8d1c74f21091c6d446b217a1a8f9a8784598ce962a4a653a874c4de294",
+    "tensor_sha256": "88123d3ba7b20a945eb6132d4870a21bf73b87353df50619e9ef523163079df2",
+    "old_bytes": 20001591,
+    "new_bytes": 1444092,
+    "torch_load_and_tensor_equality": true
+  }
+]

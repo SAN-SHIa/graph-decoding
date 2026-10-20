@@ -1,0 +1,12 @@
+{
+  "question": "Do all thirteen anchor-budget rules retain their validation performance and cost trade-offs after extending every condition from three to five seeds?",
+  "population": "Four downstream datasets and twenty supported geometry graph conditions; all thirteen rules; exactly seeds 0,1,2,3,4. Only seeds 3 and 4 are newly trained. Disconnected clusters is explicitly unsupported.",
+  "renderer": "Matplotlib PNG/PDF/SVG, English-only clean figures, one aggregate geometry plot and four separate downstream plots; right-side stable thirteen-rule legend; increasing logarithmic anchor axis; no footer or narrative titles.",
+  "metrics": "Downstream: five-seed mean validation Accuracy and sample SD per graph. Geometry: within-condition thirteen-rule geometric normalization of five-seed mean validation dG, then equal-condition geometric average. Test metrics are reported separately and never select the frontier.",
+  "cost": "Actual anchors per downstream graph, mean actual anchors over geometry conditions. Not measured wall-clock cost or peak memory.",
+  "colors": "Reuse the explicit thirteen-rule map and filled-circle/open-diamond family markers from render_clean_en.py; no policy-specific recommendation highlighting.",
+  "paired_uncertainty": "For the preselected exploratory comparison N^(2/3) minus 20sqrt(N), use five seed-paired Accuracy differences and t(4) 95% intervals. For geometry, average twenty log error ratios within each seed before calculating the five-seed t interval and exponentiating. Never treat graph-condition cells as independent seeds.",
+  "old_new_comparison": "Three-seed and five-seed summaries overlap on seeds 0-2; differences are descriptive, not independent-sample tests.",
+  "limits": "Five seeds are still few. Paired t intervals assume approximately normal seed differences. The candidate family and focal comparison follow earlier results, and no multiple-comparison correction is applied. No universal optimum or causal scaling-law claim.",
+  "qa": "Audit reused and fresh checkpoints/predictions, replay seed aggregates and geometry rankings, assert exactly five distinct seed IDs per condition/rule, verify source hashes and increasing axes/English-only legends, inspect all output PNGs and the five-page PDF."
+}

@@ -1,4 +1,6 @@
-data/
+/data/*
+!/data/__init__.py
+!/data/graph.py
 outputs/
 __pycache__/
 *.pyc
