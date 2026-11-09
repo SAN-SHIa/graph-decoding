@@ -29,7 +29,11 @@ def generate(output):
              '主指标 tuned：训练集标准化、验证选 C；author：不标准化、C=1。',
              '全部方法固定学习率与轮次，不进行方法筛选；BC额外有锚点特征，不是同输入消融。',
              '400 轮增加训练预算；本比较不代表同计算成本或统计显著优势。', '',
-             '已有九种方法核验复用；新增 P-GNN 原生维度和8维适配两组。原生维数：Cora/CiteSeer 121、PubMed 196、Photo 144。', '']
+             '已有方法核验复用；P-GNN 变体以 config.json 为准。原生输出维数随图规模变化，8维适配仅在显式指定时运行。', '']
+    native_dimensions = sorted({(r['dataset'], r['dimension']) for r in results
+                                if r['method'].startswith('pgnn_native_edge_')})
+    if native_dimensions:
+        lines += ['P-GNN 原生维数：' + '、'.join(f'{ds}={dim}' for ds, dim in native_dimensions) + '。', '']
     for probe in ('tuned', 'author'):
         lines += [f'## {probe}（百分数，均值 ± 样本标准差）', '',
                   '| 数据集 | 方法 | n | 验证 Accuracy | 测试 Accuracy | 测试 Macro-F1 |',

@@ -25,7 +25,7 @@ import torch
 import torch_geometric
 from threadpoolctl import threadpool_limits
 
-from data import ROOT, load_graph
+from data import DATASETS, ROOT, load_graph
 from runtime.integrity import initialize_worker, write_json, code_hash
 from training import linear_probes, scores
 from core import VARIANTS, fit
@@ -259,7 +259,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--reference", type=Path, default=ROOT / "outputs/icml_anchor_20260928")
-    parser.add_argument("--datasets", nargs="+", choices=["Cora", "CiteSeer", "PubMed", "Photo"],
+    parser.add_argument("--datasets", nargs="+", choices=DATASETS,
                         default=["Cora", "CiteSeer", "PubMed", "Photo"])
     parser.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2])
     parser.add_argument("--variants", nargs="+", choices=VARIANTS, default=list(VARIANTS))

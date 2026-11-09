@@ -42,6 +42,11 @@
 
 ## 实验二：节点分类
 
+七数据集扩展（2026-11-03）：在下述冻结协议上新增 Amazon Computers、Coauthor CS、
+Coauthor Physics，完整比较同十种方法。运行和审计入口见
+[`downstream_extension_20261103/README.md`](downstream_extension_20261103/README.md)。
+原四数据集引用已核验历史产物，新增三数据集各跑种子0/1/2，共90项。
+
 四数据集 Cora/CiteSeer/PubMed/Photo，最大连通分量，split_seed=0，种子 0/1/2。编码器不使用原始节点属性或类别标签。固定 Adam lr=0.004、400 轮、边/非边 1:1 的内积 BCE；无随机游走损失。GeoAnD 另有 500 地标位置特征，因此不属于相同输入的架构消融。
 
 冻结表示后，仅训练节点拟合 StandardScaler；验证集从 C=0.01/0.1/1/10/100 选择逻辑回归 C，同分取较小 C；测试集只用于最终评估。
