@@ -18,6 +18,17 @@
 
 **注意**：重构只做了文件移动与导入机制替换，未改动任何训练逻辑、超参与协议行为；历史批次自带 `source_snapshot/`，其复跑不受重构影响。
 
+## 全结构指标拼接实验（2026-11-09）
+
+新增 ALL13 组，同时向主干和门控输入全部13个结构指标通道；与原始 EDC、
+EDC 加10个零列的同维模型配对比较。六个条件、五个 seed、固定500锚点，
+共90次新训练。方案、运行入口和产物说明见
+[`local_structure_all_20261109/README.md`](local_structure_all_20261109/README.md)。
+
+七数据集扩展（2026-11-10）：ALL13 与 GeoAnD(ours)/EDC 分别重训 seed0–4，
+共70次训练；比较验证/测试 Accuracy、Macro-F1，并附 seed0/1/2 与历史七数据集表对照。
+入口见 [`local_structure_all7_20261110/README.md`](local_structure_all7_20261110/README.md)。
+
 ## 已有产物核验（无需 GPU）
 
 `audit_reference.py` 从原始保存坐标重算 1,080 个 all/test dG，从 120 份保存预测重算分类指标，输出应与参考表一致。这是产物核验，不是重新训练。
